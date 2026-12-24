@@ -1,9 +1,10 @@
 --!strict
 -- Checks the toolchain pins in rokit.toml (and any Wally dependency) against
--- the latest releases and rewrites the pins that are behind, with their lines
+-- the newest settled releases and rewrites the pins that are behind, with their lines
 -- in tools/toolchain-checksums.txt. Entry point:
 -- tools/toolchain-check.luau, run weekly by .github/workflows/toolchain-check.yml,
--- which opens a "Toolchain updates" PR so CI proves each bump.
+-- which opens a "Toolchain updates" PR so CI proves each bump. That PR's CI
+-- runs the new binaries, so a release waits SETTLE_DAYS before it is proposed.
 --
 -- The parsing and rewriting here are pure; HTTP comes in through the context.
 
@@ -13,14 +14,25 @@ local serde = require("@lune/serde")
 
 export type Pin = { name: string, repo: string, version: string }
 export type Update = { name: string, from: string, to: string }
--- A release as GitHub's API returns it; `digest` is "sha256:<hex>".
-export type Release = { tag_name: string, assets: { { name: string, digest: string? } } }
+-- A release as GitHub's API returns it; `digest` is "sha256:<hex>" and the
+-- times are UTC, "2026-12-24T02:13:54Z", so they sort as text.
+export type Asset = { name: string, digest: string?, updated_at: string }
+export type Release = {
+	tag_name: string,
+	draft: boolean,
+	prerelease: boolean,
+	published_at: string,
+	assets: { Asset },
+}
 
 local Toolchain = {}
 
 Toolchain.GITHUB_API = "https://api.github.com"
 Toolchain.WALLY_API = "https://api.wally.run"
 Toolchain.CHECKSUMS = "tools/toolchain-checksums.txt"
+-- As Dependabot's cooldown in .github/dependabot.yml: time for a bad release
+-- to be noticed and withdrawn.
+Toolchain.SETTLE_DAYS = 7
 
 -- Lines `name = "source@version"` in the sections `inSection` accepts.
 local function parsePins(text: string, inSection: (header: string) -> boolean): { Pin }
@@ -58,6 +70,38 @@ end
 -- A release tag as Rokit pins it: "v7.7.1" and "7.7.1" are both "7.7.1".
 function Toolchain.versionFromTag(tag: string): string
 	return (string.gsub(tag, "^v", ""))
+end
+
+-- Whether version `a` is newer than `b`, both x.y.z.
+function Toolchain.isNewer(a: string, b: string): boolean
+	local as, bs = string.split(a, "."), string.split(b, ".")
+	for i = 1, 3 do
+		local x, y = tonumber(as[i]) or 0, tonumber(bs[i]) or 0
+		if x ~= y then
+			return x > y
+		end
+	end
+	return false
+end
+
+-- The newest x.y.z release after `version` that is not a draft or a
+-- prerelease and was settled by `cutoff`: published by then, with no asset
+-- replaced since. Nil when there is none.
+function Toolchain.settledUpdate(releases: { Release }, version: string, cutoff: string): Release?
+	local newest: Release? = nil
+	for _, release in releases do
+		local candidate = Toolchain.versionFromTag(release.tag_name)
+		local settled = not (release.draft or release.prerelease)
+			and string.match(candidate, "^%d+%.%d+%.%d+$") ~= nil
+			and release.published_at <= cutoff
+		for _, asset in release.assets do
+			settled = settled and asset.updated_at <= cutoff
+		end
+		if settled and Toolchain.isNewer(candidate, version) then
+			newest, version = release, candidate
+		end
+	end
+	return newest
 end
 
 -- A Wally requirement moved to `latest`, keeping its operator ("^1.2.0" -> "^1.3.0").
@@ -106,10 +150,11 @@ end
 -- The markdown body of the "Toolchain updates" PR.
 function Toolchain.summary(updates: { Update }): string
 	local lines = {
-		"Weekly check of the toolchain pins against their latest releases",
+		`Weekly check of the toolchain pins against their newest releases at least {Toolchain.SETTLE_DAYS} days old`,
 		"(`.github/workflows/toolchain-check.yml`). CI on this PR runs the full",
 		"check, test and build against the new versions. Review the release notes,",
 		"then merge or close; nothing merges automatically.",
+		"The Wally registry gives no dates, so check a Wally version's age yourself.",
 		"",
 		"| Tool | From | To |",
 		"|---|---|---|",
@@ -126,13 +171,15 @@ local function getJson(ctx: Cli.Context, url: string, headers: { [string]: strin
 	return serde.decode("json", response.body)
 end
 
-local function latestRelease(ctx: Cli.Context, pin: Pin): Release
+local function settledRelease(ctx: Cli.Context, pin: Pin): Release?
 	local headers = { accept = "application/vnd.github+json", ["user-agent"] = "toolchain-check" }
 	local token = ctx.env.GITHUB_TOKEN
 	if token and token ~= "" then
 		headers.authorization = `Bearer {token}`
 	end
-	return getJson(ctx, `{Toolchain.GITHUB_API}/repos/{pin.repo}/releases/latest`, headers)
+	local releases = getJson(ctx, `{Toolchain.GITHUB_API}/repos/{pin.repo}/releases?per_page=30`, headers)
+	local cutoff = os.date("!%Y-%m-%dT%H:%M:%SZ", ctx.clock() - Toolchain.SETTLE_DAYS * 24 * 60 * 60)
+	return Toolchain.settledUpdate(releases, pin.version, cutoff)
 end
 
 local function wantedRequirement(ctx: Cli.Context, pin: Pin): string
@@ -147,7 +194,7 @@ local function bumpPins(ctx: Cli.Context, text: string, pins: { Pin }, wanted: (
 	local updates = {}
 	for _, pin in pins do
 		local to = wanted(pin)
-		ctx.log(`{pin.name}: pinned {pin.version}, latest {to}`)
+		ctx.log(`{pin.name}: pinned {pin.version}, wanted {to}`)
 		if to ~= pin.version then
 			local old = `"{pin.repo}@{pin.version}"`
 			local first, last = string.find(text, old, 1, true)
@@ -177,7 +224,10 @@ function Toolchain.check(ctx: Cli.Context): ({ [string]: string }, { Update })
 	local rokit = ctx.readFile("rokit.toml") or error("rokit.toml not found", 0)
 	local releases: { [string]: Release } = {}
 	bump("rokit.toml", Toolchain.parseRokit(rokit), rokit, function(_, pin)
-		local release = latestRelease(ctx, pin)
+		local release = settledRelease(ctx, pin)
+		if not release then
+			return pin.version
+		end
 		releases[pin.name] = release
 		return Toolchain.versionFromTag(release.tag_name)
 	end)

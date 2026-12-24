@@ -1,5 +1,5 @@
 # Weekly: compares each pin in rokit.toml (and any Wally dependency) with the
-# latest release, regenerates Selene's Roblox standard library (roblox.yml),
+# newest release at least a week old, regenerates Selene's Roblox standard library (roblox.yml),
 # and opens or updates one "Toolchain updates" PR with the new pins, their
 # checksums and roblox.yml, so CI runs the full check, test and build against
 # them. The owner merges it: DependaBuddy handles only Dependabot's PRs, which
