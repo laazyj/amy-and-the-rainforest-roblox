@@ -1,9 +1,10 @@
 # The `needs-playtest` label asks the Mac for a tier 3 playthrough of a pull
 # request (brief mac-002). This runs on GitHub's runners, never on the Mac:
 # it only dispatches studio-playtest.yml on main with the pull request's
-# number, so the Mac runs main's workflow on CI's build of the pull request,
-# never the pull request's own workflow files (docs/MAC_RUNNER.md). A fork's
-# pull request has a read-only token and cannot dispatch.
+# number and the head commit that was labelled. So the Mac runs main's
+# workflow on CI's build of that commit, never a later push, and never the
+# pull request's own workflow files (docs/MAC_RUNNER.md). A fork's pull
+# request has a read-only token and cannot dispatch.
 #
 # Only the owner's label counts: a pull request's place runs its scripts in
 # Studio in the Mac's guest, so the label is given after reading the diff,
@@ -38,10 +39,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          gh workflow run studio-playtest.yml --repo "$GITHUB_REPOSITORY" --ref main -f pr="$PR"
+          gh workflow run studio-playtest.yml --repo "$GITHUB_REPOSITORY" --ref main -f pr="$PR" -f sha="$SHA"
           {
-            echo "Asked the Mac to play pull request #$PR."
+            echo "Asked the Mac to play pull request #$PR at $SHA."
             echo "The run is under Actions -> Studio playtest; it waits while the Mac is asleep."
           } >> "$GITHUB_STEP_SUMMARY"
 
