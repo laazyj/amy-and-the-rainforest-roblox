@@ -45,7 +45,8 @@ runs:
           case "$PR" in
           *[!0-9]*) echo "::error::pr must be a pull request number, not '$PR'"; exit 1 ;;
           esac
-          # CI's latest successful run for the pull request (a fork's runs
+          # CI's latest successful run for the pull request, of `sha` if
+          # given (a fork's runs
           # carry no pull request, and forks never reach the Mac).
           query="event=pull_request&status=success&per_page=100"
           source="pull request #$PR"

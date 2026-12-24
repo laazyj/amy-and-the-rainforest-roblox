@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   check:
-    name: Compare the pins with the latest releases
+    name: Compare the pins with the newest settled releases
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

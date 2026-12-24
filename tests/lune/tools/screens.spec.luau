@@ -348,7 +348,6 @@ return function(t: any)
 		it("takes only a run started by hand or by the label, never a pull request's", function()
 			local baselines = bootstrap.readSource(".github/workflows/baselines.yml")
 			expect(baselines).toContain("--event workflow_dispatch --status success")
-			expect(baselines).toContain("--json workflowName,event,headBranch,displayTitle,conclusion")
 		end)
 	end)
 

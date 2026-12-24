@@ -550,8 +550,8 @@ Design notes:
 - When the Mac is closed or off, a dispatched Mac job waits in GitHub's
   queue for up to 24 hours. The `needs-playtest` label reaches the Mac
   through `playtest-label.yml`, which runs on GitHub's runners and
-  dispatches `studio-playtest.yml` on `main` with the PR's number, so the
-  Mac runs only `main`'s workflow files (brief mac-002).
+  dispatches `studio-playtest.yml` on `main` with the PR's number and the
+  labelled commit, so the Mac runs only `main`'s workflow files (brief mac-002).
 
 ### Autonomous visual testing on the Mac
 

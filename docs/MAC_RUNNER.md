@@ -27,7 +27,7 @@ screen saver and lock settings are never touched, by script or by hand.
 | `tools/screens.luau` | on GitHub's runners, by the `sheets` job and `baselines.yml` | The contact sheets and the comparison with `docs/screens/` through ImageMagick; the logic, and the comment, in `tools/lib/screens.luau`. |
 | `.github/workflows/playtest-cleanup.yml` | on GitHub's runners, when a pull request closes | Deletes its `playtest/pr-<N>` branch. |
 | `.github/workflows/baselines.yml` | started by hand, on GitHub's runners | Opens the "Baselines" pull request from a passing playtest of `main` ([`screens/README.md`](screens/README.md)). |
-| `.github/workflows/playtest-label.yml` | on GitHub's runners, when a pull request gets `needs-playtest` | Dispatches `studio-playtest.yml` on `main` with the pull request's number, and sets the commit status "Studio playtest" to `pending` on the pull request's head commit. Never runs on the Mac. |
+| `.github/workflows/playtest-label.yml` | on GitHub's runners, when a pull request gets `needs-playtest` | Dispatches `studio-playtest.yml` on `main` with the pull request's number and the labelled commit, and sets the commit status "Studio playtest" to `pending` on the pull request's head commit. Never runs on the Mac. |
 | The commit status "Studio playtest" | set by `playtest-label.yml` and the playtest's `publish` job | Ties a playtest, which runs on `main`, to the pull request's commit: `pending` when asked, then `success` or `failure` with the outcome in a few words and a link to the run. Never a required check (see "Screenshots on a pull request"). |
 
 ## The rules for every job on the Mac
@@ -549,7 +549,7 @@ before, the after and the difference. The Mac keeps its read-only token.
 
 **When.** On the owner's `needs-playtest` label (`playtest-label.yml`
 dispatches `studio-playtest.yml` on `main` with the pull request's
-number), or by hand. CI prompts for it: a pull request that changes a path
+number and the labelled commit), or by hand. CI prompts for it: a pull request that changes a path
 in `tools/lib/visual-paths.luau` (`src/client/`, `ScreenLayout.luau`,
 `palette.luau`, `title.luau`, `hints.luau`, `feel.md`, `assets/images/`)
 gets one comment from CI's `screen-prompt` job, updated in place: "This
