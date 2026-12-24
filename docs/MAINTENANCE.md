@@ -24,9 +24,13 @@ never a bypass actor), so a bump still has to pass every tier 0 guard.
 | The tool pins in `rokit.toml` (Rojo, Lune, Wally, StyLua, Selene, luau-lsp), their lines in `tools/toolchain-checksums.txt`, the `@lune` typedefs alias in `.luaurc` that follows Lune, any Wally dependency in `wally.toml`, and Selene's Roblox standard library `roblox.yml` | `.github/workflows/toolchain-check.yml` running `tools/toolchain-check.luau` and `selene generate-roblox-std` | Weekly (Monday 06:17 UTC), or by hand from the Actions tab | One PR titled "Toolchain updates", labelled `dependencies`, updated in place while open |
 
 Dependabot does not understand `rokit.toml` or `wally.toml`, which is why the
-second job exists. It compares each pin with the repository's latest GitHub
-release (Wally dependencies with the Wally registry) and rewrites the pins
-that are behind. For each bumped tool it rewrites the checksum lines with the
+second job exists. It compares each pin with the repository's newest GitHub
+release that is at least a week old, with no asset replaced in that week
+(Wally dependencies with the newest version in the Wally registry, which
+gives no dates), and rewrites the pins that are behind. The week matches
+Dependabot's `cooldown`: the PR's CI runs the new binaries before anyone has
+reviewed them, so a bad release gets time to be noticed and withdrawn. To
+take a fix sooner, change the pin by hand (below). For each bumped tool it rewrites the checksum lines with the
 new release's asset names and the SHA-256 digests GitHub records for them,
 and `tools/bootstrap-agent.sh` checks them when CI installs the new tools.
 

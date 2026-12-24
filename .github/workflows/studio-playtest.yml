@@ -8,8 +8,9 @@
 #
 # Started by hand, or for a pull request by its `needs-playtest` label
 # through playtest-label.yml, which runs on GitHub's runners and dispatches
-# this workflow on main with the pull request's number. So the Mac only ever
-# runs this file as it is on main, as the rules for every Mac job require
+# this workflow on main with the pull request's number and the commit that
+# was labelled, the only one it then plays. So the Mac only ever runs this
+# file as it is on main, as the rules for every Mac job require
 # (docs/MAC_RUNNER.md): the tools come from main, the place is CI's artifact,
 # read-only permissions, no secrets, a timeout and one Studio at a time.
 #
@@ -30,6 +31,10 @@ on:
     inputs:
       pr:
         description: "Pull request number whose CI-built place to play (empty: the latest built from main)"
+        required: false
+        default: ""
+      sha:
+        description: "With pr: play the build of this head commit only (empty: the pull request's latest build)"
         required: false
         default: ""
       devices:
@@ -76,6 +81,7 @@ jobs:
         uses: $/.github/actions/download-place
         with:
           pr: ${{ inputs.pr }}
+          sha: ${{ inputs.sha }}
           token: ${{ github.token }}
 
       - name: Play it in Studio

@@ -1,5 +1,5 @@
 --!strict
--- Compares the toolchain pins with the latest releases and rewrites the ones
+-- Compares the toolchain pins with the newest settled releases and rewrites the ones
 -- that are behind; prints the PR body. See docs/MAINTENANCE.md.
 -- lune run tools/toolchain-check > body.md
 local Cli = require("./lib/cli")

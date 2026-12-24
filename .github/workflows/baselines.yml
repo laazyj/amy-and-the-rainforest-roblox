@@ -44,6 +44,9 @@ jobs:
 
       # A run of main is named "Studio playtest of main" by studio-playtest.yml's
       # run-name (tests/lune/tools/screens.spec.luau holds the two together).
+      # Names and branches are not proof: a fork's pull request can bring its own
+      # copy of that workflow, on its own `main`. Only an account with write
+      # access can start a workflow_dispatch run here, so the event is checked.
       - name: Find the run and download its screenshots
         id: run
         env:
@@ -53,7 +56,7 @@ jobs:
           case "$RUN" in
           "")
             RUN=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow studio-playtest.yml --branch main \
-              --status success --limit 50 --json databaseId,displayTitle \
+              --event workflow_dispatch --status success --limit 50 --json databaseId,displayTitle \
               --jq '[.[] | select(.displayTitle == "Studio playtest of main")][0].databaseId // empty')
             if [ -z "$RUN" ]; then
               echo "::error::no passing Studio playtest of main in the last 50 runs"
@@ -62,9 +65,9 @@ jobs:
             ;;
           *[!0-9]*) echo "::error::run must be a run id"; exit 1 ;;
           *)
-            seen=$(gh run view "$RUN" --repo "$GITHUB_REPOSITORY" --json workflowName,headBranch,displayTitle,conclusion \
-              --jq '[.workflowName, .headBranch, .displayTitle, .conclusion] | join(" / ")')
-            if [ "$seen" != "Studio playtest / main / Studio playtest of main / success" ]; then
+            seen=$(gh run view "$RUN" --repo "$GITHUB_REPOSITORY" --json workflowName,event,headBranch,displayTitle,conclusion \
+              --jq '[.workflowName, .event, .headBranch, .displayTitle, .conclusion] | join(" / ")')
+            if [ "$seen" != "Studio playtest / workflow_dispatch / main / Studio playtest of main / success" ]; then
               echo "::error::run $RUN is not a passing Studio playtest of main: $seen"
               exit 1
             fi

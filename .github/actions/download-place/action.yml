@@ -14,6 +14,10 @@ inputs:
     description: "A pull request number; empty for main."
     required: false
     default: ""
+  sha:
+    description: "With pr: take only the build of this head commit; empty for the pull request's latest."
+    required: false
+    default: ""
   token:
     description: "A token with actions: read."
     required: true
@@ -27,7 +31,12 @@ runs:
       env:
         GH_TOKEN: ${{ inputs.token }}
         PR: ${{ inputs.pr }}
+        SHA: ${{ inputs.sha }}
       run: |
+        if [ -n "$SHA" ] && [ -z "$PR" ]; then
+          echo "::error::sha needs pr"
+          exit 1
+        fi
         if [ -z "$PR" ]; then
           run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch main --event push \
             --status success --limit 1 --json databaseId,headSha --jq '.[0] | "\(.databaseId) \(.headSha)"')
@@ -38,9 +47,17 @@ runs:
           esac
           # CI's latest successful run for the pull request (a fork's runs
           # carry no pull request, and forks never reach the Mac).
-          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=pull_request&status=success&per_page=100" \
-            --jq "[.workflow_runs[] | select(any(.pull_requests[]; .number == $PR))][0] | \"\\(.id) \\(.head_sha)\"")
+          query="event=pull_request&status=success&per_page=100"
           source="pull request #$PR"
+          if [ -n "$SHA" ]; then
+            case "$SHA" in
+            *[!0-9a-f]*) echo "::error::sha must be a full commit id, not '$SHA'"; exit 1 ;;
+            esac
+            query="$query&head_sha=$SHA"
+            source="$source at $SHA"
+          fi
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?$query" \
+            --jq "[.workflow_runs[] | select(any(.pull_requests[]; .number == $PR))][0] | \"\\(.id) \\(.head_sha)\"")
         fi
         run_id=${run%% *}
         head_sha=${run#* }
