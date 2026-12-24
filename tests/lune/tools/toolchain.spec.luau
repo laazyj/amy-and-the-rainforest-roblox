@@ -33,39 +33,64 @@ local CHECKSUMS = table.concat({
 	"",
 }, "\n")
 
+-- "Now" for the specs, and release times on either side of the cutoff.
+local NOW = 1798070400 -- 2026-12-24T00:00:00Z
+local OLD = "2026-12-01T00:00:00Z"
+local CUTOFF = "2026-12-17T00:00:00Z"
+local FRESH = "2026-12-20T00:00:00Z"
+
+local function release(tag: string, overrides: { [string]: any }?): any
+	local made: { [string]: any } =
+		{ tag_name = tag, draft = false, prerelease = false, published_at = OLD, assets = {} }
+	for key, value in (overrides or {}) :: { [string]: any } do
+		made[key] = value
+	end
+	return made
+end
+
 -- The assets of a release: each name with a made-up digest.
 local function assets(digests: { [string]: string })
 	local list = {}
 	for name, hex in digests do
-		table.insert(list, { name = name, digest = `sha256:{hex}` })
+		table.insert(list, { name = name, digest = `sha256:{hex}`, updated_at = OLD })
 	end
 	return list
 end
 
 -- A fake GitHub releases API and Wally registry with these latest versions;
--- `releaseAssets` gives a release's assets by repository.
+-- `releaseAssets` gives a release's assets by repository, `publishedAt` when
+-- they were all published (long ago by default).
 local function server(
 	latest: { [string]: string },
-	releaseAssets: { [string]: any }?
+	releaseAssets: { [string]: any }?,
+	publishedAt: string?
 ): (OpenCloud.Request) -> OpenCloud.Response
 	return function(request)
-		local repo = string.match(request.url, "/repos/(.-)/releases/latest$")
+		local repo = string.match(request.url, "/repos/(.-)/releases%?per_page=30$")
 		if repo then
-			local release = { tag_name = latest[repo], assets = (releaseAssets or {})[repo] or {} }
-			return F.response(200, serde.encode("json", release))
+			local made = release(latest[repo], { assets = (releaseAssets or {})[repo], published_at = publishedAt })
+			return F.response(200, serde.encode("json", { made }))
 		end
 		local package = string.match(request.url, "/v1/package%-metadata/(.+)$") :: string
 		return F.response(200, serde.encode("json", { versions = { { package = { version = latest[package] } } } }))
 	end
 end
 
-local function check(files: { [string]: string }, latest: { [string]: string }, releaseAssets: { [string]: any }?)
+local function check(
+	files: { [string]: string },
+	latest: { [string]: string },
+	releaseAssets: { [string]: any }?,
+	publishedAt: string?
+)
 	local m = F.mock({
 		args = {},
 		env = { GITHUB_TOKEN = "token-not-real" },
 		files = files,
-		handler = server(latest, releaseAssets),
+		handler = server(latest, releaseAssets, publishedAt),
 	})
+	m.ctx.clock = function()
+		return NOW
+	end
 	local changed, updates = Toolchain.check(m.ctx)
 	return changed, updates, m
 end
@@ -108,6 +133,33 @@ return function(t: any)
 			expect(Toolchain.versionFromTag("0.32.0")).toBe("0.32.0")
 		end)
 
+		it("takes the newest release that has settled", function()
+			local function tag(releases: { any }): string?
+				local found = Toolchain.settledUpdate(releases, "7.7.1", CUTOFF)
+				return if found then found.tag_name else nil
+			end
+			local settled = release("v7.8.0")
+			expect(tag({ release("v7.9.0", { published_at = FRESH }), settled })).toBe("v7.8.0")
+			expect(tag({ release("v7.9.0", { published_at = CUTOFF }), settled })).toBe("v7.9.0")
+			-- An asset replaced this week makes an old release new again.
+			local replaced = { { name = "rojo.zip", updated_at = FRESH } }
+			expect(tag({ release("v7.9.0", { assets = replaced }), settled })).toBe("v7.8.0")
+			expect(tag({ release("v7.9.0", { prerelease = true }), settled })).toBe("v7.8.0")
+			expect(tag({ release("v7.9.0", { draft = true }), settled })).toBe("v7.8.0")
+			expect(tag({ release("v7.9.0-rc.1"), settled })).toBe("v7.8.0")
+			-- By version, not by the order listed: a backport may be listed first.
+			expect(tag({ settled, release("v7.10.0") })).toBe("v7.10.0")
+			expect(tag({ release("v7.6.9"), release("v7.7.1") })).toBeNil()
+		end)
+
+		it("leaves a pin alone while its only newer release is under a week old", function()
+			local latest = table.clone(CURRENT)
+			latest["rojo-rbx/rojo"] = "v7.8.0"
+			local changed, updates = check({ ["rokit.toml"] = ROKIT }, latest, nil, FRESH)
+			expect(next(changed)).toBeNil()
+			expect(#updates).toBe(0)
+		end)
+
 		it("keeps a Wally requirement's operator when bumping it", function()
 			expect(Toolchain.bumpRequirement("^4.0.0", "4.1.0")).toBe("^4.1.0")
 			expect(Toolchain.bumpRequirement("1.0.3", "1.1.0")).toBe("1.1.0")
@@ -118,7 +170,7 @@ return function(t: any)
 			expect(next(changed)).toBeNil()
 			expect(#updates).toBe(0)
 			expect(#m.calls).toBe(3)
-			expect(m.calls[1].url).toBe("https://api.github.com/repos/rojo-rbx/rojo/releases/latest")
+			expect(m.calls[1].url).toBe("https://api.github.com/repos/rojo-rbx/rojo/releases?per_page=30")
 			expect(m.calls[1].headers.authorization).toBe("Bearer token-not-real")
 		end)
 
@@ -152,7 +204,7 @@ return function(t: any)
 			latest["Kampfkarren/selene"] = "0.33.0"
 			t.expectError(function()
 				check({ ["rokit.toml"] = ROKIT, ["tools/toolchain-checksums.txt"] = CHECKSUMS }, latest, {
-					["Kampfkarren/selene"] = { { name = "selene-0.33.0-linux.zip" } },
+					["Kampfkarren/selene"] = { { name = "selene-0.33.0-linux.zip", updated_at = OLD } },
 				})
 			end, "selene 0.33.0 has no asset selene-0.33.0-linux.zip with a SHA-256 digest")
 		end)
