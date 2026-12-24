@@ -1,5 +1,5 @@
 # Keeps every `uses:` in the workflows and the composite action current, as
-# one grouped weekly PR; CI proves each bump. DependaBuddy (laazyj/buddies),
+# one grouped weekly PR (but for one action, below); CI proves each bump. DependaBuddy (laazyj/buddies),
 # the owner's own automation, merges a patch or minor bump once CI is green
 # and leaves a major one for the owner (docs/MAINTENANCE.md).
 # rokit.toml and wally.toml are covered by .github/workflows/toolchain-check.yml.
@@ -18,4 +18,7 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
+        # It is given a token that can write to the repository, so the owner
+        # reviews its updates; on its own PR it does not hold up the others.
+        exclude-patterns: [peter-evans/create-pull-request]
     labels: [dependencies]

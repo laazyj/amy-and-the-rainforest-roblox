@@ -26,6 +26,7 @@ concurrency:
 jobs:
   check:
     name: Compare the pins with the latest releases
+    if: github.ref == 'refs/heads/main' # as the automation environment requires
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -80,6 +81,7 @@ jobs:
     needs: check
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
+    environment: automation # limited to main; holds TOOLCHAIN_PR_TOKEN
     timeout-minutes: 10
     permissions:
       contents: write # push the toolchain-updates branch
@@ -104,8 +106,8 @@ jobs:
           "$RUNNER_TEMP/toolchain/pins.patch"
 
       # A PR opened with the job token does not trigger CI, so the
-      # TOOLCHAIN_PR_TOKEN secret (a fine-grained token, see
-      # docs/MAINTENANCE.md) is used when it exists.
+      # automation environment's TOOLCHAIN_PR_TOKEN (a fine-grained token,
+      # see docs/MAINTENANCE.md) is used when it exists.
       - name: Open or update the PR
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:

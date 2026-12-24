@@ -263,7 +263,9 @@ module that opens a store must take its name from `Config` the same way.
 
 ## CI
 
-Both workflows read the repository secret `ROBLOX_DEV_API_KEY` and the
+The workflows read `ROBLOX_DEV_API_KEY` from an environment (`dev`, or
+`engine-tests`, where each run waits for the owner's approval; see
+[`MAINTENANCE.md`](MAINTENANCE.md#workflow-security-checks)) and the
 repository variables `DEV_UNIVERSE_ID`, `DEV_PLACE_ID`,
 `RELEASE_UNIVERSE_ID` and `RELEASE_PLACE_ID`. The last two arm the Release
 refusal. The engine-tests workflow runs on every PR so its job can be
@@ -294,9 +296,10 @@ what lands on `main` is therefore tested by CI's run on that push, and
 the Dev publish waits for that run to be green, so what Dev gets is
 always a `main` that CI has passed.
 
-Until the key exists, a small `gate` job posts a notice ("skipped, no key")
-and the real job is skipped, so nothing fails. PRs from forks get no secrets
-and skip the same way. The key is passed only to the steps that call Open
+Until the key exists, `publish-dev.yml` and `upload-assets.yml` post a
+notice ("skipped, no key") from a small `gate` job and skip the real job, so
+nothing fails. PRs from forks and from Dependabot get no secrets, and
+`engine-tests.yml` skips them the same way. The key is passed only to the steps that call Open
 Cloud. Neither workflow uses `pull_request_target`.
 
 ## API key permissions
