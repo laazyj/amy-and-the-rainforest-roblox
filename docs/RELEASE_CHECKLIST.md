@@ -45,7 +45,7 @@ playthroughs.
       `ROBLOX_DEV_API_KEY` nor `ROBLOX_RELEASE_API_KEY` expires within 30
       days; if one does, rotate it before promoting. Where: the Creator
       Hub, **Open Cloud**, **API Keys** (each key's expiry), then the
-      repository's or the `release` environment's secrets on GitHub.
+      `dev`, `engine-tests` and `release` environments' secrets on GitHub.
 - [ ] **Human: rollback limit**: this release changes the Save's schema
       version by at most **one** from the current Release, so the
       previous tag can still read its Saves. Where: `Save.VERSION` in

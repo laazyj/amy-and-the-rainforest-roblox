@@ -11,14 +11,16 @@ test and build against the new versions. Dependabot's PRs are merged by
 **DependaBuddy** ([laazyj/buddies](https://github.com/laazyj/buddies)),
 the owner's own automation: a patch or minor action bump merges once the
 required checks are green, a major one is escalated to the owner with an
-impact summary. The "Toolchain updates" PR is not Dependabot's, so the
+impact summary. `peter-evans/create-pull-request` is the exception: it gets
+a token that can write to the repository, so the owner reviews its every
+bump. The "Toolchain updates" PR is not Dependabot's, so the
 owner reviews and merges it as any other PR. DependaBuddy merges nothing
 else, and the `main` ruleset gates its merges like anyone's (the App is
 never a bypass actor), so a bump still has to pass every tier 0 guard.
 
 | What | Kept current by | When | PR |
 |---|---|---|---|
-| Every `uses:` line in `.github/workflows/` and `.github/actions/setup-tools/` | Dependabot (`.github/dependabot.yml`) | Weekly | One grouped PR, labelled `dependencies` |
+| Every `uses:` line in `.github/workflows/` and `.github/actions/setup-tools/` | Dependabot (`.github/dependabot.yml`) | Weekly | One grouped PR, labelled `dependencies`; `peter-evans/create-pull-request`, which gets a write token, has its own |
 | The tool pins in `rokit.toml` (Rojo, Lune, Wally, StyLua, Selene, luau-lsp), their lines in `tools/toolchain-checksums.txt`, the `@lune` typedefs alias in `.luaurc` that follows Lune, any Wally dependency in `wally.toml`, and Selene's Roblox standard library `roblox.yml` | `.github/workflows/toolchain-check.yml` running `tools/toolchain-check.luau` and `selene generate-roblox-std` | Weekly (Monday 06:17 UTC), or by hand from the Actions tab | One PR titled "Toolchain updates", labelled `dependencies`, updated in place while open |
 
 Dependabot does not understand `rokit.toml` or `wally.toml`, which is why the
@@ -44,10 +46,11 @@ current and fails hard if it cannot generate it.
 rule that stops workflows triggering workflows). So that the "Toolchain
 updates" PR is tested, create a fine-grained personal access token limited
 to this repository with **Contents: read and write** and **Pull requests:
-read and write**, give it an expiry date, and save it as the repository
-secret `TOOLCHAIN_PR_TOKEN`. Without it the job still opens the PR, and you
-start CI by closing and reopening it. The `upload-assets` workflow opens its
-"Asset ids" PR with the same token, so keep it when rotating.
+read and write**, give it an expiry date, and save it as the secret
+`TOOLCHAIN_PR_TOKEN` of the `automation` environment (see
+[Where the secrets live](#workflow-security-checks)). Without it the job still opens the PR, and you
+start CI by closing and reopening it. The `upload-assets` and `baselines`
+workflows open their PRs with the same token, so keep it when rotating.
 
 ## By hand
 
@@ -73,7 +76,7 @@ start CI by closing and reopening it. The `upload-assets` workflow opens its
   `Core changes come with test changes`, `Check for the Dev key and a code
   change` and `Publish a Saved version and run the engine tests` checks
   (the engine-tests workflow runs on every PR; its gate skips the test job
-  for docs-only and keyless runs, and a skipped job satisfies a required
+  for docs-only, fork and Dependabot PRs, and a skipped job satisfies a required
   check; requiring the gate too means a gate that fails, say on the API
   call that lists the PR's files, still blocks the merge). Leave
   **"Require branches to be up to date before merging" off**: DependaBuddy
@@ -254,20 +257,42 @@ script into anything you keep.
 
 ## Workflow security checks
 
-`tools/check.sh` runs actionlint and zizmor (pedantic persona) on every PR;
+`tools/check.sh` runs actionlint and zizmor (auditor persona) on every PR;
 zizmor's online audits run in CI only. The few findings accepted rather than
 fixed are in `.github/zizmor.yml`, each with its reason.
 
-**Where the Dev key lives.** `ROBLOX_DEV_API_KEY` exists twice, with the
-same value: as a secret of the `dev` environment (limited to the `main`
-branch, no required reviewers), which `publish-dev.yml` and
-`upload-assets.yml` read through `environment: dev`, so a workflow edited
-on a PR branch cannot reach a publish or upload path with the key; and as a
-repository secret, which `engine-tests.yml` reads, because engine tests run
-on PR branches by design. Rotate both together. If the repository secret is
-missing, every engine-tests run skips at its gate with "ROBLOX_DEV_API_KEY
-is not available to this run"; if the environment secret is missing, Dev
-publishes and uploads skip the same way.
+**Where the secrets live.** Every secret is an **environment** secret
+(Settings → Environments), never a repository one: any workflow on any
+branch can read a repository secret, so a changed workflow file would be
+enough to take it. The jobs that read one declare its environment, and
+GitHub withholds it until the environment's rules pass:
+
+| Environment | Secret | Rules | Used by |
+|---|---|---|---|
+| `dev` | `ROBLOX_DEV_API_KEY` | Branch `main` only; no reviewer | `publish-dev.yml`, `upload-assets.yml` |
+| `engine-tests` | `ROBLOX_DEV_API_KEY` (the same value) | Required reviewer: the owner, "Prevent self-review" off; any branch | `engine-tests.yml` |
+| `automation` | `TOOLCHAIN_PR_TOKEN` | Branch `main` only; no reviewer | the `pull-request` jobs of `toolchain-check.yml`, `upload-assets.yml` and `baselines.yml` |
+
+GitHub creates an environment that a job names and that does not exist,
+with no rules, so create all three with their rules first. An environment
+with no secret of a name falls back to the repository's, so a leftover
+repository secret still works, unprotected: delete it. zizmor's
+`secrets-outside-env` audit fails a job that reads a secret with no
+environment.
+
+**Engine tests wait for the owner.** They run on PR branches by design,
+with the key, so no branch rule can protect them. Each run that changes
+more than docs waits under the PR's "Review deployments" until the owner
+approves it, and the required check stays pending until then. Read the diff
+first, workflow and `tools/` changes above all; in a "Toolchain updates" PR
+that means the release notes of tools that are about to run with the key. A
+new push needs a new approval. Self-review is allowed, and agents never
+approve a deployment, for the reasons given for `studio` in
+[`MAC_RUNNER.md`](MAC_RUNNER.md#the-rules-for-every-job-on-the-mac).
+
+Rotate both copies of the Dev key together. If the `engine-tests` copy is
+missing, its runs fail with "ROBLOX_DEV_API_KEY is not set"; if the `dev`
+copy is missing, Dev publishes and uploads skip with a notice.
 
 ## Key rotation
 
@@ -279,7 +304,7 @@ checks this before every promotion.
 |---|---|---|---|
 | `ROBLOX_DEV_API_KEY` | Open Cloud key, Dev experience | _set when created_ | 30 days before |
 | `ROBLOX_RELEASE_API_KEY` | Open Cloud key, Release experience (`release` environment) | _not created yet_ | 30 days before |
-| `TOOLCHAIN_PR_TOKEN` | Fine-grained GitHub token for the toolchain and Asset ids PRs | _set when created_ | 30 days before |
+| `TOOLCHAIN_PR_TOKEN` | Fine-grained GitHub token for the toolchain, Asset ids and Baselines PRs | _set when created_ | 30 days before |
 
 To rotate a Roblox key: create the new key at
 create.roblox.com/credentials with the same permissions (see `OPEN_CLOUD.md`),
