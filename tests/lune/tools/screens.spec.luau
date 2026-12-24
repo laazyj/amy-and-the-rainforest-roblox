@@ -338,7 +338,28 @@ return function(t: any)
 				"run-name: Studio playtest of ${{ inputs.pr && format('#{0}', inputs.pr) || 'main' }}"
 			)
 			expect(baselines).toContain('select(.displayTitle == "Studio playtest of main")')
-			expect(baselines).toContain('"Studio playtest / main / Studio playtest of main / success"')
+			expect(baselines).toContain(
+				'"Studio playtest / workflow_dispatch / main / Studio playtest of main / success"'
+			)
+		end)
+
+		-- A fork's pull request can name its run and its branch as it likes,
+		-- but cannot start a workflow_dispatch run here.
+		it("takes only a run started by hand or by the label, never a pull request's", function()
+			local baselines = bootstrap.readSource(".github/workflows/baselines.yml")
+			expect(baselines).toContain("--event workflow_dispatch --status success")
+			expect(baselines).toContain("--json workflowName,event,headBranch,displayTitle,conclusion")
+		end)
+	end)
+
+	describe("the commit a playtest plays", function()
+		it("is the one labelled, from the label to the place artifact", function()
+			local label = bootstrap.readSource(".github/workflows/playtest-label.yml")
+			local playtest = bootstrap.readSource(".github/workflows/studio-playtest.yml")
+			local download = bootstrap.readSource(".github/actions/download-place/action.yml")
+			expect(label).toContain('--ref main -f pr="$PR" -f sha="$SHA"')
+			expect(playtest).toContain("sha: ${{ inputs.sha }}")
+			expect(download).toContain('query="$query&head_sha=$SHA"')
 		end)
 	end)
 

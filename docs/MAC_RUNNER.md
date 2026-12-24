@@ -42,8 +42,10 @@ The repository is public, so these hold for every workflow that targets
   and on a `push` to any branch but `main`. The label needs no exception:
   a label event runs the pull request's own copy of a workflow, so
   `playtest-label.yml` runs on GitHub's runners and only dispatches
-  `studio-playtest.yml` on `main` with the pull request's number, and the
-  Mac runs `main`'s file on CI's build of the pull request.
+  `studio-playtest.yml` on `main` with the pull request's number and the
+  head commit that was labelled, and the Mac runs `main`'s file on CI's
+  build of that commit, never of a later push. (A run started by hand
+  with no `sha` plays the pull request's latest build.)
 - Every Mac job has `environment: studio`, and the `studio` environment
   allows deployments from `main` only (Settings → Environments → studio →
   Deployment branches and tags → Selected branches and tags → `main`; no
@@ -616,9 +618,9 @@ aside, and sets the status even when its push or comment failed. Nothing
 clears a `pending` status when: a queued run is cancelled by the
 `studio` concurrency group (three labels in a row: the middle one is
 replaced); the label is given before CI is green on the pull request's
-new head (the playtest plays the older CI build, and its result lands on
-that older commit, by design); or the Mac job uploaded no artifact, or
-`sheets` failed. Label again to play. Each job that sets it has
+new head and the Mac job starts before it is (the playtest plays only the
+commit that was labelled, so it finds no build and stops); or the Mac job
+uploaded no artifact, or `sheets` failed. Label again to play. Each job that sets it has
 `statuses: write` and no other job does; the Mac job gains nothing.
 **The status is never a required check in the ruleset**: it exists only
 on labelled pull requests, so requiring it would block every other pull
