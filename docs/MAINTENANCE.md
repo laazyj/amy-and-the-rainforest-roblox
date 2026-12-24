@@ -11,7 +11,9 @@ test and build against the new versions. Dependabot's PRs are merged by
 **DependaBuddy** ([laazyj/buddies](https://github.com/laazyj/buddies)),
 the owner's own automation: a patch or minor action bump merges once the
 required checks are green, a major one is escalated to the owner with an
-impact summary. The "Toolchain updates" PR is not Dependabot's, so the
+impact summary. `peter-evans/create-pull-request` is the exception: it gets
+a token that can write to the repository, so the owner reviews its every
+bump. The "Toolchain updates" PR is not Dependabot's, so the
 owner reviews and merges it as any other PR. DependaBuddy merges nothing
 else, and the `main` ruleset gates its merges like anyone's (the App is
 never a bypass actor), so a bump still has to pass every tier 0 guard.
@@ -280,10 +282,9 @@ more than docs waits under the PR's "Review deployments" until the owner
 approves it, and the required check stays pending until then. Read the diff
 first, workflow and `tools/` changes above all; in a "Toolchain updates" PR
 that means the release notes of tools that are about to run with the key. A
-new push needs a new approval. Self-review is allowed because the owner is
-the only reviewer and opens most PRs. As with `studio`
-([`MAC_RUNNER.md`](MAC_RUNNER.md)), a session with the owner's token could
-approve through the API, so agents never approve a deployment.
+new push needs a new approval. Self-review is allowed, and agents never
+approve a deployment, for the reasons given for `studio` in
+[`MAC_RUNNER.md`](MAC_RUNNER.md#the-rules-for-every-job-on-the-mac).
 
 Rotate both copies of the Dev key together. If the `engine-tests` copy is
 missing, its runs fail with "ROBLOX_DEV_API_KEY is not set"; if the `dev`
@@ -299,7 +300,7 @@ checks this before every promotion.
 |---|---|---|---|
 | `ROBLOX_DEV_API_KEY` | Open Cloud key, Dev experience | _set when created_ | 30 days before |
 | `ROBLOX_RELEASE_API_KEY` | Open Cloud key, Release experience (`release` environment) | _not created yet_ | 30 days before |
-| `TOOLCHAIN_PR_TOKEN` | Fine-grained GitHub token for the toolchain and Asset ids PRs | _set when created_ | 30 days before |
+| `TOOLCHAIN_PR_TOKEN` | Fine-grained GitHub token for the toolchain, Asset ids and Baselines PRs | _set when created_ | 30 days before |
 
 To rotate a Roblox key: create the new key at
 create.roblox.com/credentials with the same permissions (see `OPEN_CLOUD.md`),

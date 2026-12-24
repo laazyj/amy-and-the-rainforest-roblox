@@ -300,7 +300,7 @@ Until the key exists, `publish-dev.yml` and `upload-assets.yml` post a
 notice ("skipped, no key") from a small `gate` job and skip the real job, so
 nothing fails. PRs from forks and from Dependabot get no secrets, and
 `engine-tests.yml` skips them the same way. The key is passed only to the steps that call Open
-Cloud. Neither workflow uses `pull_request_target`.
+Cloud. No workflow uses `pull_request_target`.
 
 ## API key permissions
 

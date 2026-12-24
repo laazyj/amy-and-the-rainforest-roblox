@@ -26,9 +26,9 @@ concurrency:
 jobs:
   check:
     name: Compare the pins with the latest releases
-    if: github.ref == 'refs/heads/main' # as the automation environment requires
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    if: github.ref == 'refs/heads/main' # as the automation environment requires
     permissions:
       contents: read
     outputs:
