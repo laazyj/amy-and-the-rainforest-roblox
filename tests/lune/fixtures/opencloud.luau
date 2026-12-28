@@ -90,7 +90,7 @@ function Fixtures.mock(options: {
 		log = function(line)
 			table.insert(mock.log, line)
 		end,
-		readFile = function(path)
+		readFile = function(path: string)
 			return files[path]
 		end,
 		writeFile = function(path, contents)

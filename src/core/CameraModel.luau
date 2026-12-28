@@ -317,7 +317,7 @@ local SMOOTH_PEAK = 1.5
 
 -- What a Shot's path is given: Amy, its subject, the way she faces it,
 -- and the Character it frames.
-export type Scene = { amy: Vec3, subject: Vec3, heading: number, character: string? }
+export type Scene = { read amy: Vec3, read subject: Vec3, read heading: number, read character: string? }
 
 -- shot:MeetCharacter's rows (feel.md): the camera's azimuth from and to
 -- (degrees), its elevation (degrees) and distance from and to.
@@ -351,7 +351,7 @@ CameraModel.FOREST_WALL_TILT = table.freeze({ shoulders = 1.5, canopies = 48 })
 -- The Rig of each Shot `t` seconds after it has eased in (0 while it eases
 -- in), before the clamp: every path keeps the cone by itself (a Shot that would show her
 -- face is not a valid Shot), and tier 1 checks it.
-CameraModel.PATHS = {
+local PATHS: { [string]: (scene: Scene, t: number) -> Rig } = {
 	Dialogue = function(scene)
 		local distance = CameraModel.DIALOGUE_DISTANCE
 		local rise = (scene.subject.y - scene.amy.y) / distance
@@ -410,8 +410,8 @@ CameraModel.PATHS = {
 			lookAt = v(scene.subject.x, math.lerp(8, 50, share), scene.subject.z),
 		}
 	end,
-} :: { [string]: (scene: Scene, t: number) -> Rig }
-local PATHS = CameraModel.PATHS
+}
+CameraModel.PATHS = PATHS
 
 -- Queues `shot` (with its Character); it plays once those before it end.
 -- An unknown Shot is an error.

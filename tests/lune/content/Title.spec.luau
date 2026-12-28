@@ -19,7 +19,7 @@ local WEIGHTS = table.freeze({
 	Bold = true,
 	ExtraBold = true,
 	Heavy = true,
-})
+}) :: { [string]: boolean }
 
 return function(t: any)
 	local describe, it, expect = t.describe, t.it, t.expect

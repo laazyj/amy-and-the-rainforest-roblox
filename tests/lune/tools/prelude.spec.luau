@@ -29,11 +29,11 @@ local function fakeGame(opened: { string }): any
 	local game
 	game = {
 		PlaceId = 7,
-		GetService = function(self, serviceName)
+		GetService = function(self: any, serviceName: string)
 			assert(rawequal(self, game), "GetService was called on the proxy, not the real game")
 			return services[serviceName]
 		end,
-		FindService = function(self, serviceName)
+		FindService = function(self: any, serviceName: string)
 			assert(rawequal(self, game), "FindService was called on the proxy, not the real game")
 			return services[serviceName]
 		end,

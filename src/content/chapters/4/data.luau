@@ -21,7 +21,7 @@ local chapter: Story.ChapterData = {
 					canon = true,
 				},
 				{ speaker = "Amy", text = "No no no no NO. Not my paradise. Not my friends. MOVE, legs!" },
-			} :: { Story.Line },
+			},
 			outro = {
 				{
 					speaker = "Narrator",

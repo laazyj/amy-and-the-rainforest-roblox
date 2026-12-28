@@ -54,7 +54,10 @@ return function(t: any)
 		end)
 
 		it("finds no surname under src/, assets/ or docs/store/", function()
-			expect(Files.each(Compliance.NAMED, Compliance.names, Compliance.isText)).toEqual({})
+			local found = Files.each(Compliance.NAMED, function(path, text)
+				return Compliance.names(path, text)
+			end, Compliance.isText)
+			expect(found).toEqual({})
 		end)
 	end)
 

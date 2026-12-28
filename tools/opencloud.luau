@@ -56,7 +56,7 @@ OpenCloud.TERMINAL_STATES = table.freeze({
 	COMPLETE = true,
 	FAILED = true,
 	CANCELLED = true,
-})
+}) :: { [string]: boolean }
 
 local function cloudV2(path: string): string
 	return `{OpenCloud.BASE_URL}/cloud/v2/{path}`
@@ -178,7 +178,7 @@ OpenCloud.ASSET_TYPES = table.freeze({
 	image = "Image",
 	audio = "Audio",
 	model = "Model",
-})
+}) :: { [string]: string }
 
 -- The file extensions the Assets API accepts for each kind, and the content
 -- type each is sent with.
@@ -198,7 +198,7 @@ OpenCloud.ASSET_CONTENT_TYPES = table.freeze({
 		rbxm = "model/x-rbxm",
 		rbxmx = "model/x-rbxm",
 	}),
-})
+}) :: { [string]: { [string]: string } }
 
 -- Largest file Create Asset accepts ("up to 20 MB").
 OpenCloud.MAX_ASSET_BYTES = 20_000_000

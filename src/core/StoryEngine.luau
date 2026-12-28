@@ -98,7 +98,7 @@ local function show(story: Story.Story, progress: Progress, out: Out, lines: { S
 	if framing then
 		table.insert(out.commands, framing)
 	end
-	table.insert(out.commands, { kind = "ShowDialogue", lines = Story.shownLines(story, lines) })
+	Events.send(out.commands, { kind = "ShowDialogue", lines = Story.shownLines(story, lines) })
 	progress.showing = showing
 	return true
 end
@@ -111,43 +111,43 @@ local function startQuest(story: Story.Story, progress: Progress, out: Out, chap
 	progress.chapter = chapter.id
 	progress.quest = quest.id
 	progress.collected = {}
-	table.insert(out.events, { kind = "QuestStarted", quest = quest.id })
+	Events.emit(out.events, { kind = "QuestStarted", quest = quest.id })
 	Beat.play(chapter, quest.hooks and quest.hooks.onStart, out.events, out.commands)
-	table.insert(out.commands, { kind = "SetObjective", text = kindOf(quest).objective(quest, progress.collected) })
+	Events.send(out.commands, { kind = "SetObjective", text = kindOf(quest).objective(quest, progress.collected) })
 	if not show(story, progress, out, quest.intro, "intro") then
 		append(out, kindOf(quest).begin(quest, progress.collected))
 	end
 end
 
 local function startChapter(story: Story.Story, progress: Progress, out: Out, chapter: Story.Chapter)
-	table.insert(out.events, { kind = "ChapterStarted", chapter = chapter.id })
-	table.insert(
+	Events.emit(out.events, { kind = "ChapterStarted", chapter = chapter.id })
+	Events.send(
 		out.commands,
 		{ kind = "ShowChapterCard", title = chapter.title, subtitle = chapter.subtitle, ending = false }
 	)
-	table.insert(out.commands, { kind = "Wait", seconds = StoryEngine.CHAPTER_CARD_SECONDS })
+	Events.send(out.commands, { kind = "Wait", seconds = StoryEngine.CHAPTER_CARD_SECONDS })
 	startQuest(story, progress, out, chapter, chapter.quests[1])
 end
 
 local function endStory(story: Story.Story, progress: Progress, out: Out)
 	progress.ended = true
-	table.insert(
+	Events.send(
 		out.commands,
 		{ kind = "ShowChapterCard", title = story.ending.title, subtitle = story.ending.subtitle, ending = true }
 	)
-	table.insert(out.events, { kind = "StoryEnded" })
+	Events.emit(out.events, { kind = "StoryEnded" })
 end
 
 local function complete(story: Story.Story, progress: Progress, out: Out)
 	local quest, chapter = Story.quest(story, progress.quest)
 	assert(quest and chapter, "no active Quest to complete")
 	table.insert(progress.completed, quest.id)
-	table.insert(out.events, { kind = "QuestCompleted", quest = quest.id })
+	Events.emit(out.events, { kind = "QuestCompleted", quest = quest.id })
 	Beat.play(chapter, quest.hooks and quest.hooks.onComplete, out.events, out.commands)
 
 	local nextQuest, nextChapter = Story.after(story, quest.id)
 	if nextChapter ~= chapter then
-		table.insert(out.events, { kind = "ChapterCompleted", chapter = chapter.id })
+		Events.emit(out.events, { kind = "ChapterCompleted", chapter = chapter.id })
 	end
 	if nextQuest and nextChapter == chapter then
 		startQuest(story, progress, out, chapter, nextQuest)
@@ -157,7 +157,7 @@ local function complete(story: Story.Story, progress: Progress, out: Out)
 		progress.chapter = nil
 		progress.quest = nil
 		progress.collected = {}
-		table.insert(out.commands, { kind = "SetObjective", text = nil })
+		Events.send(out.commands, { kind = "SetObjective", text = nil })
 		if not show(story, progress, out, story.ending.lines, "ending") then
 			endStory(story, progress, out)
 		end
@@ -166,7 +166,7 @@ end
 
 -- The Quest is played: its outro, then completion.
 local function finish(story: Story.Story, progress: Progress, out: Out)
-	local quest = assert(Story.quest(story, progress.quest))
+	local quest = assert(Story.quest(story, progress.quest), "no active Quest to finish")
 	if not show(story, progress, out, quest.outro, "outro") then
 		complete(story, progress, out)
 	end
@@ -201,7 +201,7 @@ function StoryEngine.step(
 		local showing = result.showing
 		result.showing = nil
 		if showing == "intro" then
-			local quest = assert(Story.quest(story, result.quest))
+			local quest = assert(Story.quest(story, result.quest), "no active Quest to begin")
 			append(out, kindOf(quest).begin(quest, result.collected))
 		elseif showing == "dialogue" then
 			finish(story, result, out)
@@ -224,8 +224,8 @@ function StoryEngine.step(
 	local result = copy(progress)
 	result.collected = outcome.collected or result.collected
 	append(out, outcome.commands)
-	if outcome.hook and quest.hooks then
-		Beat.play(chapter, quest.hooks[outcome.hook], out.events, out.commands)
+	if outcome.hook == "onTalkedTo" and quest.hooks then
+		Beat.play(chapter, quest.hooks.onTalkedTo, out.events, out.commands)
 	end
 	-- Once its Kind is satisfied, a Quest shows its `dialogue` (talk Quests).
 	if outcome.done and not show(story, result, out, quest.dialogue, "dialogue") then
@@ -269,7 +269,7 @@ function StoryEngine.resume(story: Story.Story, progress: Progress): { WorldComm
 		elseif quest.id == progress.quest then
 			local kind = kindOf(quest)
 			Beat.play(placed.chapter, hooks.onStart, events, commands)
-			table.insert(commands, { kind = "SetObjective", text = kind.objective(quest, progress.collected) })
+			Events.send(commands, { kind = "SetObjective", text = kind.objective(quest, progress.collected) })
 			local begun = kind.begin(quest, progress.collected)
 			table.move(begun, 1, #begun, #commands + 1, commands)
 		end

@@ -199,7 +199,7 @@ local function newSession(player: any, progress: StoryEngine.Progress?)
 		-- the Pause screen stays open across a Resume
 		paused = old ~= nil and old.paused,
 	}
-	sessions[player] = session
+	sessions[player] = session :: Session
 end
 
 local function initPlayer(player: any)

@@ -72,8 +72,10 @@ local function screenBox(camera: Camera, part: BasePart): Rect?
 				if not inFront then
 					return nil
 				end
-				minX, minY = math.min(minX, point.X), math.min(minY, point.Y)
-				maxX, maxY = math.max(maxX, point.X), math.max(maxY, point.Y)
+				minX = math.min(minX, point.X)
+				minY = math.min(minY, point.Y)
+				maxX = math.max(maxX, point.X)
+				maxY = math.max(maxY, point.Y)
 			end
 		end
 	end

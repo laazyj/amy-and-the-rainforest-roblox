@@ -334,7 +334,7 @@ return function(t: any)
 		it("tilts shot:ForestWallReveal from Amy's shoulders to the canopies, the camera staying put", function()
 			local tilt = CameraModel.FOREST_WALL_TILT
 			local amy = { x = 2, y = 3, z = 136 }
-			local scene = { amy = amy, subject = { x = 0, y = 5, z = 160 }, heading = 0.1 }
+			local scene: CameraModel.Scene = { amy = amy, subject = { x = 0, y = 5, z = 160 }, heading = 0.1 }
 			local path = CameraModel.PATHS.ForestWallReveal
 			local seconds = Shot.HOLD.ForestWallReveal :: number
 			local first, last = path(scene, 0), path(scene, seconds)
@@ -528,7 +528,7 @@ return function(t: any)
 				local camera = CameraModel.new({ x = 0, y = 0, z = 1 })
 				local amy = { x = 0, y = 3, z = 0 }
 				CameraModel.frameShot(camera, "InFrontOfAmy")
-				local frame
+				local frame: CameraModel.Frame
 				for _ = 1, 30 do
 					frame = CameraModel.step(camera, SAMPLE, amy, always({ x = 0, y = 3, z = 10 }))
 					holds(frame, amy, "a path in front of Amy")
@@ -536,7 +536,7 @@ return function(t: any)
 				expect(CameraModel.cosine(frame, amy)).toBeCloseTo(CameraModel.CLAMP_COSINE, 1e-6)
 			end)
 			paths.InFrontOfAmy = nil
-			assert(ok, failure)
+			assert(ok, tostring(failure))
 		end)
 
 		it("never swings the camera or Amy round faster than Shot.TURN_SPEED while a Shot plays", function()
@@ -628,7 +628,7 @@ return function(t: any)
 					local amy = { x = ground.x + away.x * reach, y = 3.5, z = ground.z + away.z * reach }
 					local camera = CameraModel.new(direction(rng))
 					CameraModel.frameShot(camera, "Dialogue", character)
-					local frame
+					local frame: CameraModel.Frame
 					for _ = 1, 50 do -- eased in (at most 4.5 s when Amy turns round); then still
 						frame = CameraModel.step(camera, SAMPLE, amy, always(head))
 					end

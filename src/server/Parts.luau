@@ -4,7 +4,7 @@
 
 local Parts = {}
 
-function Parts.make<T>(className: string, props: { [string]: any }, parent: Instance): T
+function Parts.make(className: string, props: { [string]: any }, parent: Instance): BasePart
 	local part = Instance.new(className :: any) :: BasePart
 	part.Anchored = true
 	part.TopSurface = Enum.SurfaceType.Smooth
@@ -13,7 +13,7 @@ function Parts.make<T>(className: string, props: { [string]: any }, parent: Inst
 		(part :: any)[key] = value
 	end
 	part.Parent = parent
-	return part :: any
+	return part
 end
 
 return Parts

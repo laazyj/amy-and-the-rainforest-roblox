@@ -84,7 +84,7 @@ export type Screen = {
 	textScale: number,
 }
 
-export type TextSizes = { body: number, speaker: number, objective: number, hint: number }
+export type TextSizes = { read body: number, read speaker: number, read objective: number, read hint: number }
 
 export type Layout = {
 	class: Class,
@@ -444,7 +444,7 @@ function ScreenLayout.new(screen: Screen): Layout
 	local tilt = math.rad(math.abs(pill.rotation))
 	local pillCharacters = DialogueViewModel.graphemes(TitleScreen.WORDS.pill)
 	local nameTop = safe.y + safe.height * (ScreenLayout.TITLE.name.y - ScreenLayout.TITLE.name.height / 2)
-	local pillText, pillWidth, pillHeight, pillTall
+	local pillText, pillWidth, pillHeight, pillTall = 0, 0, 0, 0
 	for size = text.body, text.hint, -1 do
 		pillText = size
 		pillWidth = math.ceil(pillCharacters * ScreenLayout.CHARACTER * size) + 2 * pill.side

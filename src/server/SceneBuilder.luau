@@ -75,11 +75,11 @@ function SceneBuilder.build()
 	-- Helpers
 	----------------------------------------------------------------
 	local function makePart(props: { [string]: any }, parent: Instance?): Part
-		return Parts.make("Part", props, parent or mapFolder)
+		return Parts.make("Part", props, parent or mapFolder) :: Part
 	end
 
 	local function makeWedge(props: { [string]: any }, parent: Instance?): WedgePart
-		return Parts.make("WedgePart", props, parent or mapFolder)
+		return Parts.make("WedgePart", props, parent or mapFolder) :: WedgePart
 	end
 
 	local function makeFireflies(position: Vector3, color: Color3)

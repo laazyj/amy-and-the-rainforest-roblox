@@ -58,7 +58,8 @@ end
 -- Methods that open a named store: any Get...DataStore on DataStoreService,
 -- and these on MemoryStoreService. Keep in step with _GUARDED in
 -- tests/engine/_prelude.luau, the run-time guard for the same methods.
-local MEMORYSTORE_METHODS = table.freeze({ GetQueue = true, GetSortedMap = true, GetHashMap = true })
+local MEMORYSTORE_METHODS =
+	table.freeze({ GetQueue = true, GetSortedMap = true, GetHashMap = true }) :: { [string]: boolean }
 
 local function isStoreMethod(name: string): boolean
 	return MEMORYSTORE_METHODS[name] == true or string.match(name, "^Get%a*DataStore$") ~= nil

@@ -31,21 +31,28 @@ local Story = require("./Story")
 type ShownLine = Events.ShownLine
 
 -- How a Speaker's Lines look: the colours of the name tag and of the text.
-export type Style = { tag: Story.RGB, text: Story.RGB }
+export type Style = { read tag: Story.RGB, read text: Story.RGB }
 
 -- The dialogue box behind the Lines: its colour and how much of the world
 -- shows through it, its border, and the hint row's text colour.
-export type Box = { background: Story.RGB, transparency: number, stroke: Story.RGB, hint: Story.RGB }
+export type Box = {
+	read background: Story.RGB,
+	read transparency: number,
+	read stroke: Story.RGB,
+	read hint: Story.RGB,
+}
+
+type Styles = { read [string]: Style }
 
 export type View = {
 	-- whether the dialogue box is showing
-	open: boolean,
+	read open: boolean,
 	-- the Speaker's display name; the name tag is hidden when it is ""
-	speaker: string,
-	text: string,
+	read speaker: string,
+	read text: string,
 	-- how many graphemes of `text` show; -1 when all of them do
-	visibleGraphemes: number,
-	style: Style,
+	read visibleGraphemes: number,
+	read style: Style,
 }
 
 export type DialogueViewModel = {
@@ -80,7 +87,7 @@ local DEFAULT_STYLE: Style = table.freeze({
 DialogueViewModel.DEFAULT_STYLE = DEFAULT_STYLE
 
 -- Speaker display name -> Style; every other Speaker has DEFAULT_STYLE.
-local STYLES: { [string]: Style } = table.freeze({
+local STYLES: Styles = {
 	Narrator = table.freeze({
 		tag = table.freeze({ r = 120, g = 110, b = 160 }),
 		text = table.freeze({ r = 225, g = 225, b = 245 }),
@@ -89,7 +96,8 @@ local STYLES: { [string]: Style } = table.freeze({
 		tag = table.freeze({ r = 167, g = 94, b = 109 }),
 		text = table.freeze({ r = 248, g = 240, b = 240 }),
 	}),
-})
+}
+table.freeze(STYLES)
 
 DialogueViewModel.STYLES = STYLES
 
@@ -100,10 +108,11 @@ local HIGH_CONTRAST_DEFAULT: Style = table.freeze({
 	text = DEFAULT_STYLE.text,
 })
 
-local HIGH_CONTRAST_STYLES: { [string]: Style } = table.freeze({
+local HIGH_CONTRAST_STYLES: Styles = {
 	Narrator = table.freeze({ tag = table.freeze({ r = 80, g = 66, b = 120 }), text = STYLES.Narrator.text }),
 	Amy = table.freeze({ tag = table.freeze({ r = 120, g = 50, b = 70 }), text = STYLES.Amy.text }),
-})
+}
+table.freeze(HIGH_CONTRAST_STYLES)
 
 function DialogueViewModel.style(speaker: string, highContrast: boolean?): Style
 	if highContrast then

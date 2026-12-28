@@ -14,9 +14,9 @@ local zones: { [string]: Story.Zone } = {
 
 return {
 	id = "ForestWall",
-	spots = {},
+	spots = {} :: { [string]: Story.Spot },
 	zones = zones,
-	props = {},
+	props = {} :: { [string]: Story.Prop },
 	music = "music:field",
 	ambience = "cue:ambience_field",
 	-- the trunks and the gap through them

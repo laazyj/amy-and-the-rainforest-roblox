@@ -46,7 +46,7 @@ Manifest.NAME_PREFIXES = table.freeze({
 	character = true, -- a Character model: a Character with its Humanoid and animations
 	font = true, -- a Creator Store font family, referenced by id
 	catalog = true, -- a free Catalog item a Description wears, referenced by id
-})
+}) :: { [string]: boolean }
 
 -- The kinds referenced by their Creator Store id, never uploaded, so with
 -- no file: a font family, a track from Roblox's audio library, and a free
@@ -58,9 +58,10 @@ Manifest.REFERENCED = table.freeze({
 	[Manifest.FONT] = "a font",
 	[Manifest.LIBRARY_AUDIO] = "a library-audio track",
 	[Manifest.CATALOG] = "a Catalog item",
-})
+}) :: { [string]: string }
 -- The kinds whose Asset names have a prefix of their own, and that prefix.
-Manifest.KIND_PREFIXES = table.freeze({ [Manifest.FONT] = "font", [Manifest.CATALOG] = "catalog" })
+Manifest.KIND_PREFIXES =
+	table.freeze({ [Manifest.FONT] = "font", [Manifest.CATALOG] = "catalog" }) :: { [string]: string }
 
 Manifest.LICENCES = table.freeze({
 	owner = true, -- made for this game by the owner's family (Clara's work), or generated here
@@ -68,7 +69,7 @@ Manifest.LICENCES = table.freeze({
 	cc0 = true,
 	["cc-by"] = true, -- needs `attribution`
 	synthesised = true, -- audio generated for this game
-})
+}) :: { [string]: boolean }
 
 -- Where a Character model's file is: the place file holds this folder
 -- (ServerStorage.CharacterModels, default.project.json), one model per
@@ -83,10 +84,11 @@ function Manifest.characterModelPath(name: string): string?
 end
 
 -- `pending` until uploaded; then what Roblox moderation says.
-Manifest.MODERATION = table.freeze({ pending = true, reviewing = true, approved = true, rejected = true })
+Manifest.MODERATION =
+	table.freeze({ pending = true, reviewing = true, approved = true, rejected = true }) :: { [string]: boolean }
 
 -- What an image shows of Amy. Her face is never seen, so there is no third value.
-Manifest.AMY = table.freeze({ absent = true, ["from-behind"] = true })
+Manifest.AMY = table.freeze({ absent = true, ["from-behind"] = true }) :: { [string]: boolean }
 
 -- Field order when the manifest is written back, so a hand-edited file and
 -- one the uploader rewrote read the same.

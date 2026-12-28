@@ -120,7 +120,7 @@ local function fakeStudio(screens: { { [string]: any } }, overrides: { [string]:
 		now += 0.05
 		return now
 	end
-	local function sleep(seconds)
+	local function sleep(seconds: number)
 		now += seconds
 	end
 	return bridge, calls, clock, sleep
@@ -161,7 +161,7 @@ local function only(calls: { string }, prefix: string): { string }
 end
 
 -- The first Quest, Dad `distance` studs away with his talk prompt offered.
-local function talkToDad(distance: number)
+local function talkToDad(distance: number): { [string]: any }
 	return {
 		objective = "Ask Dad",
 		target = {
@@ -288,7 +288,7 @@ return function(t: any)
 
 		t.it("captures a Shot only once it has eased in", function()
 			local captured: number? = nil
-			local bridge, _, clock, sleep
+			local bridge, _, clock: () -> number, sleep
 			bridge, _, clock, sleep = fakeStudio(
 				{ { dialogue = true, shots = { { name = "MeetCharacter", at = 0.1 } } }, THE_END },
 				{
@@ -379,12 +379,10 @@ return function(t: any)
 		end)
 
 		t.it("counts Amy walking and a Line being written as change, not a stall", function()
-			local screens = {}
+			local screens: { { [string]: any } } = {}
 			for step = 1, 400 do
-				table.insert(
-					screens,
+				screens[step] =
 					{ dialogue = step % 2 == 0, line = string.rep("a", step), amy = { x = step * 3, y = 0, z = 0 } }
-				)
 			end
 			table.insert(screens, THE_END)
 			local bridge, _, clock, sleep = fakeStudio(screens, {
@@ -453,10 +451,10 @@ return function(t: any)
 		end)
 
 		t.it("ends a device early enough to leave the teardown reserve inside the budget", function()
-			local walking = {}
+			local walking: { { [string]: any } } = {}
 			-- More looks than fit before the deadline (a look takes about 0.3 s).
 			for step = 1, 2000 do
-				table.insert(walking, { amy = { x = step * 3, y = 0, z = 0 } })
+				walking[step] = { amy = { x = step * 3, y = 0, z = 0 } }
 			end
 			local bridge, _, clock, sleep = fakeStudio(walking)
 			local budget = Playthrough.MIN_DEVICE + 100
@@ -495,7 +493,7 @@ return function(t: any)
 			local seen = {}
 			local bridge, _, clock, sleep = fakeStudio({ THE_END })
 			play(bridge, clock, sleep, { PHONE, TABLET }, {
-				progress = function(report)
+				progress = function(report: any)
 					table.insert(seen, `{#report.devices} {report.finished}`)
 				end,
 			})

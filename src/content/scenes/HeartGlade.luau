@@ -13,9 +13,9 @@ local zones: { [string]: Story.Zone } = {
 
 return {
 	id = "HeartGlade",
-	spots = {},
+	spots = {} :: { [string]: Story.Spot },
 	zones = zones,
-	props = {},
+	props = {} :: { [string]: Story.Prop },
 	music = "music:paradise",
 	ambience = "cue:ambience_paradise",
 	-- the ring of flowers and the clear ground round it

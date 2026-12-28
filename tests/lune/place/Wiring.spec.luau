@@ -144,7 +144,7 @@ local WIRING: { { file: string, label: string, code: string } } = {
 	{
 		file = "PromptBridge.luau",
 		label = "a Zone touch is EnteredZone",
-		code = 'part.Touched:Connect(function(hit)\n\tlocal player = hit.Parent and Players:GetPlayerFromCharacter(hit.Parent)\n\tif player then\n\thandle(player, { kind = "EnteredZone", zone = zone })',
+		code = 'part.Touched:Connect(function(hit)\n\tlocal player = hit.Parent and Players:GetPlayerFromCharacter(hit.Parent :: Model)\n\tif player then\n\thandle(player, { kind = "EnteredZone", zone = zone })',
 	},
 	{
 		file = "PromptBridge.luau",

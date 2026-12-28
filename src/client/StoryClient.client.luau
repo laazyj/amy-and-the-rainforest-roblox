@@ -468,7 +468,7 @@ end
 -- colours, when it has any.
 local function titleText(
 	name: string,
-	line: { y: number, height: number },
+	line: { read y: number, read height: number },
 	font: Font,
 	text: string,
 	rich: string?
@@ -652,7 +652,7 @@ dialogueLines:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 end)
 
 -- the Line the box shows, to set its text and colours only when it changes
-local shownLines, shownIndex, shownContrast = nil, 0, false
+local shownLines: { Events.ShownLine }?, shownIndex, shownContrast = nil, 0, false
 
 local function renderDialogue()
 	local view = DialogueViewModel.view(dialogue, settings.highContrast)
@@ -1144,7 +1144,9 @@ local function pauseControl(parent: Instance, text: string, width: number, heigh
 	button.Parent = parent
 	addCorner(button, 12)
 	if onPress then
-		button.Activated:Connect(onPress)
+		button.Activated:Connect(function()
+			onPress()
+		end)
 	end
 	return button
 end

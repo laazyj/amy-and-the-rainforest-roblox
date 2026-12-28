@@ -34,7 +34,8 @@ local play = Driver.new(server, world.CharacterHost)
 -- Each player's messages, as golden file lines.
 local sent: { [any]: { string } } = {}
 server.setSend(function(to, remote: RemoteEvent, ...: any)
-	table.insert(sent[to], Golden.messageLine(remote.Name, server.activeQuest(to), table.pack(...)))
+	local line: string = Golden.messageLine(remote.Name, server.activeQuest(to), table.pack(...))
+	table.insert(sent[to], line)
 	if remote.Name == "ShowDialogue" then
 		task.defer(server.onDialogueFinished, to)
 	end

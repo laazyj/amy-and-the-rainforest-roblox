@@ -101,6 +101,16 @@ local function isShownLine(value: any): boolean
 	return true
 end
 
+-- Add `event` or `command` to the end of a list. A bare table.insert loses
+-- what kind of message it is given, so it would not type-check the fields.
+function Events.emit(events: { StoryEvent }, event: StoryEvent)
+	table.insert(events, event)
+end
+
+function Events.send(commands: { WorldCommand }, command: WorldCommand)
+	table.insert(commands, command)
+end
+
 -- Whether `value` has the type `fieldType`.
 function Events.matches(fieldType: string, value: any): boolean
 	if string.sub(fieldType, -1) == "?" then

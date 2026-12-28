@@ -53,7 +53,7 @@ local function makePart(props: { [string]: any }, model: Model): Part
 	if props.CanCollide == nil then
 		props.CanCollide = false
 	end
-	return Parts.make("Part", props, model)
+	return Parts.make("Part", props, model) :: Part
 end
 
 local function addNameTag(rootPart: BasePart, displayName: string, offsetY: number)
@@ -290,12 +290,12 @@ local r15Body: Model | false | nil = nil
 
 local function r15(): Model?
 	if r15Body == nil then
-		local ok, made = pcall(
-			Players.CreateHumanoidModelFromDescriptionAsync,
-			Players,
-			Instance.new("HumanoidDescription"),
-			Enum.HumanoidRigType.R15
-		)
+		local ok, made = pcall(function()
+			return Players:CreateHumanoidModelFromDescriptionAsync(
+				Instance.new("HumanoidDescription"),
+				Enum.HumanoidRigType.R15
+			)
+		end)
 		if ok then
 			-- its BodyColors would paint over the Descriptions' colours
 			for _, bodyColors in made:GetChildren() do
@@ -669,12 +669,13 @@ end
 -- Her face is never seen (the camera rule), so it is left as Roblox makes it.
 function CharacterHost.dress(character: Model)
 	local humanoid = character:WaitForChild("Humanoid", 10)
-	if not amy or not humanoid or not humanoid:IsA("Humanoid") then
+	local description = amy
+	if not description or not humanoid or not humanoid:IsA("Humanoid") then
 		return
 	end
 	-- the description is built inside the pcall, so its errors are caught too
 	local ok, problem = pcall(function()
-		humanoid:ApplyDescriptionAsync(CharacterHost.humanoidDescription(amy))
+		humanoid:ApplyDescriptionAsync(CharacterHost.humanoidDescription(description))
 	end)
 	if not ok then
 		warn(`[CharacterHost] could not dress {character.Name} as Amy: {problem}`)

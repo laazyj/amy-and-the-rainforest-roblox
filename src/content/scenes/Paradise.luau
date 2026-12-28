@@ -19,8 +19,8 @@ local spots: { [string]: Story.Spot } = {
 return {
 	id = "Paradise",
 	spots = spots,
-	zones = {},
-	props = {},
+	zones = {} :: { [string]: Story.Zone },
+	props = {} :: { [string]: Story.Prop },
 	music = "music:paradise",
 	ambience = "cue:ambience_paradise",
 	-- beyond the trunks to the far end

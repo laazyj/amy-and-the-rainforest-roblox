@@ -32,7 +32,7 @@ return {
 	id = "Garden",
 	spots = spots,
 	zones = zones,
-	props = {},
+	props = {} :: { [string]: Story.Prop },
 	music = "music:home",
 	ambience = "cue:ambience_home",
 	-- inside the fence, and the gate

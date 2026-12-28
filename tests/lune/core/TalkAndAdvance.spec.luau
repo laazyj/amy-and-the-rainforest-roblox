@@ -38,7 +38,7 @@ return function(t: any)
 
 		it("hides exactly when a press would do nothing", function()
 			for _, open in { true, false } do
-				for _, prompts in { {}, { Dad = 2 } } do
+				for _, prompts in { {}, { Dad = 2 } } :: { { [string]: number } } do
 					expect(TalkAndAdvance.shown(open, prompts)).toBe(TalkAndAdvance.press(open, prompts) ~= nil)
 				end
 			end

@@ -26,7 +26,7 @@ local SAMPLE_SECONDS = 5
 -- body (its joints and attachments) and the animals gained a Humanoid
 -- (and a WeldConstraint for each part of a Placeholder).
 -- Budgets round up to 0.01, and never go below their FLOOR.
-local MEASURED = {
+local MEASURED: { [string]: number } = {
 	instances = 2081,
 	parts = 1547,
 	heartbeatMs = 0.08,

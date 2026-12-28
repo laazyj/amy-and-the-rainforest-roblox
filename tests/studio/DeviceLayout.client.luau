@@ -74,7 +74,8 @@ local MIN_TARGET = 44
 -- how long a Hint may take to show or clear after what calls for it
 local WITHIN = 1
 -- full-screen backdrops and catchers, outside the safe area on purpose
-local FULL_SCREEN = { Screen = true, ClickCatcher = true, TitleOverlay = true, TitleScreen = true }
+local FULL_SCREEN: { [string]: boolean } =
+	{ Screen = true, ClickCatcher = true, TitleOverlay = true, TitleScreen = true }
 
 local checks, failures, skippedContrast = 0, 0, 0
 local reported: { [string]: boolean } = {}

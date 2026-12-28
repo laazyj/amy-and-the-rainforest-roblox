@@ -174,8 +174,8 @@ local function load(player: any, entry: Entry)
 			if entries[player] == entry and entry.profile == profile and not shuttingDown then
 				-- another server took the Save: the player joined somewhere else
 				entry.profile = nil
-				if typeof(player) == "Instance" and player:IsA("Player") then
-					player:Kick("Your story is open on another device.")
+				if typeof(player) == "Instance" and (player :: Instance):IsA("Player") then
+					(player :: Player):Kick("Your story is open on another device.")
 				end
 			end
 		end)

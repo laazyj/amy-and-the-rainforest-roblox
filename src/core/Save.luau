@@ -217,11 +217,7 @@ end
 -- `save` with `settings`, keeping any Setting a newer version added.
 function Save.withSettings(save: Save, settings: Settings.Settings): Save
 	local result = table.clone(save)
-	local merged = table.clone(save.settings)
-	for _, setting in Settings.ORDER do
-		merged[setting] = settings[setting]
-	end
-	result.settings = merged
+	result.settings = Settings.with(save.settings, Settings.known(settings))
 	return result
 end
 

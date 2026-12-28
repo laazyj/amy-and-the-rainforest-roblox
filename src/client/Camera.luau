@@ -126,7 +126,7 @@ local function follow(): BasePart?
 	if current ~= following then
 		local part = current and current:FindFirstChild("HumanoidRootPart")
 		local humanoid = current and current:FindFirstChildOfClass("Humanoid")
-		if not (part and part:IsA("BasePart") and humanoid) then
+		if not (current and part and part:IsA("BasePart") and humanoid) then
 			return nil -- not built yet: the camera holds where it is
 		end
 		following, root, dead, reach = current, part, false, 1
@@ -162,17 +162,18 @@ local function render(seconds: number)
 		camera.CameraType = Enum.CameraType.Scriptable
 	end
 	local part = follow()
-	if not part or not model or dead then
+	local view = model
+	if not part or not view or dead then
 		return -- no Amy yet, or she has died: the last Frame holds
 	end
 	local yaw = CameraModel.keyTurn(held, seconds)
 	if yaw ~= 0 then
-		CameraModel.turn(model, yaw, 0)
+		CameraModel.turn(view, yaw, 0)
 	end
-	CameraModel.observe(model, plain(part.CFrame.LookVector))
+	CameraModel.observe(view, plain(part.CFrame.LookVector))
 	local at = part.Position
 	local amy = plain(at)
-	local frame = CameraModel.step(model, seconds, amy, subject)
+	local frame = CameraModel.step(view, seconds, amy, subject)
 	camera.CFrame = CFrame.lookAt(unoccluded(at, vector(frame.camera), seconds), vector(frame.lookAt))
 	local facing = vector(frame.facing)
 	if part.CFrame.LookVector:Dot(facing) < 1 - 1e-9 then

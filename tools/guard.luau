@@ -68,7 +68,9 @@ local GUARDS: { [string]: (Cli.Context) -> { string } } = {
 		return Files.each(Purity.LINKED, Purity.links)
 	end,
 	names = function()
-		return Files.each(Compliance.NAMED, Compliance.names, Compliance.isText)
+		return Files.each(Compliance.NAMED, function(path, text)
+			return Compliance.names(path, text)
+		end, Compliance.isText)
 	end,
 	["store-links"] = function()
 		return Files.each(Compliance.UNLINKED, Compliance.links, Compliance.isText)

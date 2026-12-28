@@ -5,6 +5,7 @@
 ]]
 
 local Shot = require("../../../src/core/Shot")
+local Story = require("../../../src/core/Story")
 local glossary = require("../content/glossary")
 local fixture = require("./fixtureStory")
 
@@ -41,9 +42,9 @@ return function(t: any)
 	end)
 
 	describe("Shot.forDialogue", function()
-		local NARRATOR = { speaker = "Narrator", text = "Hello." }
-		local HERO = { speaker = "Hero", text = "Hi!" }
-		local GUIDE = { speaker = "Guide", text = "Welcome." }
+		local NARRATOR: Story.Line = { speaker = "Narrator", text = "Hello." }
+		local HERO: Story.Line = { speaker = "Hero", text = "Hi!" }
+		local GUIDE: Story.Line = { speaker = "Guide", text = "Welcome." }
 
 		it("frames shot:Dialogue of the first Speaker who is a Character in the world", function()
 			expect(Shot.forDialogue(fixture, { NARRATOR, HERO, GUIDE }, {})).toEqual({

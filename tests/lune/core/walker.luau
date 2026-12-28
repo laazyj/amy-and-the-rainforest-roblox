@@ -73,7 +73,12 @@ function Walker.walk(story: Story.Story, progress: StoryEngine.Progress?, world:
 		end
 	end
 
-	local function record(event: Events.PlayerEvent?, next: StoryEngine.Progress, events, commands)
+	local function record(
+		event: Events.PlayerEvent?,
+		next: StoryEngine.Progress,
+		events: { Events.StoryEvent },
+		commands: { Events.WorldCommand }
+	)
 		for i, command in commands do
 			if command.kind == "ShowDialogue" and i < #commands then
 				error(`step {#walk.steps + 1} sends {commands[i + 1].kind} while a Dialogue shows`)

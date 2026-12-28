@@ -49,7 +49,8 @@ describe("golden walkthrough", function()
 		local ended = false
 		local lastMessageAt = os.clock()
 		server.setSend(function(_, remote: RemoteEvent, ...: any)
-			table.insert(recorded, Golden.messageLine(remote.Name, server.activeQuest(player), table.pack(...)))
+			local line: string = Golden.messageLine(remote.Name, server.activeQuest(player), table.pack(...))
+			table.insert(recorded, line)
 			lastMessageAt = os.clock()
 			if remote.Name == "ShowDialogue" then
 				-- The client replies once the player has read the last Line.

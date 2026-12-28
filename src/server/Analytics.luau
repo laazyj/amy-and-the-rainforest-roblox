@@ -48,10 +48,10 @@ local serverFaults: { Fault.Name } = {}
 local joinedAt: { [any]: number } = {}
 
 local send = function(player: any, logged: AnalyticsEvents.Logged)
-	if not (typeof(player) == "Instance" and player:IsA("Player")) then
+	if not (typeof(player) == "Instance" and (player :: Instance):IsA("Player")) then
 		return
 	end
-	local fields = {}
+	local fields: { [string]: any } = {}
 	for i, field in logged.fields do
 		fields[FIELD_KEYS[i]] = field
 	end

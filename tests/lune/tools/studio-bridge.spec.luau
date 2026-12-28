@@ -112,7 +112,7 @@ local function fakeMac(machine: { [string]: any }?)
 	mock.ctx.clock = function()
 		return now
 	end
-	mock.ctx.sleep = function(seconds)
+	mock.ctx.sleep = function(seconds: number)
 		now += seconds
 	end
 
@@ -169,7 +169,7 @@ local function fakeMac(machine: { [string]: any }?)
 								0
 							)
 						end
-						return if m.answer then m.answer(arguments.code) else "true"
+						return if m.answer then (m.answer :: any)(arguments.code) else "true"
 					end
 					return ""
 				end,

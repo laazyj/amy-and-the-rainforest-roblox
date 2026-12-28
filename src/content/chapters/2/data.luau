@@ -21,14 +21,14 @@ local chapter: Story.ChapterData = {
 					canon = true,
 				},
 				{ speaker = "Amy", text = "No Dad. No Sam. Just me, the grass, and... oh my. THAT." },
-			} :: { Story.Line },
+			},
 			outro = {
 				{ speaker = "Narrator", text = "Then suddenly a dark forest loomed infront of her.", canon = true },
 				{
 					speaker = "Amy",
 					text = "The trees are like a giant wall... they're holding hands so nobody can get in. But look -- there's a little gap. Just my size.",
 				},
-			} :: { Story.Line },
+			},
 			hooks = { onStart = { "sam_goes_to_farm" }, onComplete = { "forest_wall_reveal" } },
 		},
 		{
@@ -53,7 +53,7 @@ local chapter: Story.ChapterData = {
 					speaker = "Amy",
 					text = "The colours! The flowers are singing... no wait, that's birds. no, wait. it might be the flowers.",
 				},
-			} :: { Story.Line },
+			},
 			hooks = { onComplete = { "paradise_reveal" } },
 		},
 		{
