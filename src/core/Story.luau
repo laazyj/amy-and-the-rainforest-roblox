@@ -11,14 +11,12 @@ local Events = require("./Events")
 type PlayerEvent = Events.PlayerEvent
 type WorldCommand = Events.WorldCommand
 
-export type Vec3 = { x: number, y: number, z: number }
-export type RGB = { r: number, g: number, b: number }
+-- Never changed in place, so the frozen ones fit too.
+export type Vec3 = { read x: number, read y: number, read z: number }
+export type RGB = { read r: number, read g: number, read b: number }
 
 -- One thing said. `speaker` is "Narrator" or a Character id; `canon` marks
 -- Clara's exact words (docs/story/canon.md).
--- A Dialogue whose first Line is canon and others are not is written
--- `{ ... } :: { Story.Line }`: the type checker takes an optional list's
--- item type from its first item.
 export type Line = { speaker: string, text: string, canon: boolean? }
 
 export type QuestKind = "talk" | "reach" | "collect"
@@ -256,7 +254,7 @@ end
 
 -- Lines as the client shows them.
 function Story.shownLines(story: Story, lines: { Line }): { Events.ShownLine }
-	local shown = table.create(#lines)
+	local shown: { Events.ShownLine } = {}
 	for i, line in lines do
 		shown[i] = { speaker = Story.displayName(story, line.speaker), text = line.text }
 	end

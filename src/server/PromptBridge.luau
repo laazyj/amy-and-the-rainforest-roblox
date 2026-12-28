@@ -54,7 +54,7 @@ function PromptBridge.connect(
 
 	for zone, part in zones do
 		part.Touched:Connect(function(hit)
-			local player = hit.Parent and Players:GetPlayerFromCharacter(hit.Parent)
+			local player = hit.Parent and Players:GetPlayerFromCharacter(hit.Parent :: Model)
 			if player then
 				handle(player, { kind = "EnteredZone", zone = zone })
 			end

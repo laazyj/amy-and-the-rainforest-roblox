@@ -22,6 +22,8 @@
 	  read(value)        Settings from a Save: each known field that is
 	                     valid kept, the default for the rest, and the
 	                     fields a newer version added kept as they were
+	  with(settings, changes)
+	                     new Settings: `settings` with `changes` over them
 	  known(settings)    only the known fields: what goes on the wire
 	  same(a, b), isDefault(settings)
 	  change(settings, setting, direction)
@@ -37,13 +39,14 @@
 export type Font = "standard" | "dyslexia"
 export type Setting = "volume" | "textScale" | "highContrast" | "font"
 
+-- Never changed in place: `with` returns new Settings.
 export type Settings = {
-	volume: number,
-	textScale: number,
-	highContrast: boolean,
-	font: Font,
+	read volume: number,
+	read textScale: number,
+	read highContrast: boolean,
+	read font: Font,
 	-- fields of a newer schema version, kept as they were read
-	[string]: any,
+	read [string]: any,
 }
 
 -- A row of the Settings screen: a stepped Setting has a lower and a higher
@@ -157,17 +160,25 @@ function Settings.problem(value: any): string?
 	return nil
 end
 
-function Settings.read(value: any): Settings
-	local settings = table.clone(Settings.DEFAULTS)
-	if type(value) ~= "table" then
-		return settings
+-- The one place Settings are written, unchecked: their type is read-only.
+function Settings.with(settings: Settings, changes: { read [string]: any }): Settings
+	local result: any = table.clone(settings)
+	for key, value in changes do
+		result[key] = value
 	end
-	for key, item in value do
-		if Settings.DEFAULTS[key] == nil or not invalid(key :: Setting, item) then
-			settings[key] = item
+	return result
+end
+
+function Settings.read(value: any): Settings
+	local kept: { [string]: any } = {}
+	if type(value) == "table" then
+		for key, item in value do
+			if Settings.DEFAULTS[key] == nil or not invalid(key :: Setting, item) then
+				kept[key] = item
+			end
 		end
 	end
-	return settings
+	return Settings.with(Settings.DEFAULTS, kept)
 end
 
 function Settings.known(settings: Settings): Settings
@@ -195,11 +206,10 @@ end
 function Settings.change(settings: Settings, setting: Setting, direction: number): Settings
 	local choices = CHOICES[setting]
 	local at = table.find(choices, settings[setting]) or 1
-	local changed = table.clone(settings)
-	changed[setting] = if isToggle(setting)
+	local value = if isToggle(setting)
 		then choices[3 - at]
 		else choices[math.clamp(at + math.sign(direction), 1, #choices)]
-	return changed
+	return Settings.with(settings, { [setting] = value })
 end
 
 -- The cap on the Text scale: ScreenLayout.largestScale's for the device,

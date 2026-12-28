@@ -63,7 +63,7 @@ local function runInStudio(source: string, inserted: { any }, info: { [string]: 
 			end,
 		},
 		SerializationService = {
-			SerializeInstancesAsync = function(_, list)
+			SerializeInstancesAsync = function(_, list: { any })
 				assert(#list == 1, "serialises the one model")
 				return buffer.fromstring("<roblox!")
 			end,
@@ -76,7 +76,7 @@ local function runInStudio(source: string, inserted: { any }, info: { [string]: 
 		},
 	}
 	local game = {
-		GetService = function(_, name)
+		GetService = function(_, name: string)
 			return services[name] or error(`no service {name}`)
 		end,
 	}

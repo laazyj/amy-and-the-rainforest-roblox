@@ -77,7 +77,7 @@ local function server(stores: { [string]: { [string]: { string } } }, perPage: n
 				table.insert(names, { name = name })
 			end
 		end
-		table.sort(names, function(a, b)
+		table.sort(names, function(a: { name: string }, b: { name: string })
 			return a.name < b.name
 		end)
 		local items, cursor = slice(names, url)

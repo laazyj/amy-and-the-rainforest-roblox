@@ -80,7 +80,7 @@ local DEVICES: { ScreenLayout.Screen } = {
 local LINES = Story.lineTexts(Content.story)
 local longestObjective = ""
 for _, placed in Story.quests(Content.story) do
-	if utf8.len(placed.quest.objective) > utf8.len(longestObjective) then
+	if (utf8.len(placed.quest.objective) :: number) > (utf8.len(longestObjective) :: number) then
 		longestObjective = placed.quest.objective
 	end
 end

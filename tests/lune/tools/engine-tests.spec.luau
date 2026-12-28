@@ -500,7 +500,7 @@ return function(t: any)
 		end)
 
 		it(`runs at most {EngineTests.CONCURRENCY} tasks at once`, function()
-			local behaviours = {}
+			local behaviours: { [string]: Behaviour } = {}
 			for i = 1, EngineTests.CONCURRENCY + 3 do
 				behaviours[`t{i}.luau`] = { polls = 3, logs = PASSING }
 			end

@@ -13,12 +13,15 @@ local function count(quest: Story.Quest): number
 	return assert(quest.count, "a collect Quest needs a count")
 end
 
-local collect: Story.Kind
-collect = {
+local function objective(quest: Story.Quest, collected: { string }): string
+	return `{quest.objective}  ({#collected}/{count(quest)})`
+end
+
+local collect: Story.Kind = {
 	begin = function(quest, collected)
 		local commands: { Events.WorldCommand } = { { kind = "SpawnPickups", quest = quest.id } }
 		for _, pickup in collected do
-			table.insert(commands, { kind = "RemovePickup", pickup = pickup })
+			Events.send(commands, { kind = "RemovePickup", pickup = pickup })
 		end
 		return commands
 	end,
@@ -36,15 +39,13 @@ collect = {
 			commands = {
 				{ kind = "PlayCue", cue = Cues.PICKUP },
 				{ kind = "RemovePickup", pickup = event.pickup },
-				{ kind = "SetObjective", text = collect.objective(quest, now) },
+				{ kind = "SetObjective", text = objective(quest, now) },
 			},
 			collected = now,
 			done = #now >= count(quest),
 		}
 	end,
-	objective = function(quest, collected)
-		return `{quest.objective}  ({#collected}/{count(quest)})`
-	end,
+	objective = objective,
 }
 
 return collect

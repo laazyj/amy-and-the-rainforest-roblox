@@ -27,7 +27,9 @@ return function(t: any)
 	t.describe("studio-playtest sources", function()
 		for name, source in SOURCES do
 			t.it(`compiles {name}`, function()
-				local ok, err = pcall(luau.compile, source)
+				local ok, err = pcall(function()
+					return luau.compile(source)
+				end)
 				t.expect(if ok then nil else tostring(err)).toBeNil()
 			end)
 		end

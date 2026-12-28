@@ -128,7 +128,8 @@ return function(t: any)
 
 		it("withSettings changes the Settings only, keeping one a newer version added", function()
 			local save = Save.record(fixture, Save.new(), progressAt("chapter1.go_out"))
-			save.settings.narration = "on"
+			local settings: any = save.settings
+			settings.narration = "on"
 			local changed = Save.withSettings(save, Settings.change(Settings.DEFAULTS, "volume", -1))
 			expect(changed.settings.volume).toBe(0.75)
 			expect(changed.settings.narration).toBe("on")

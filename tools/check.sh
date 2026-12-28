@@ -9,12 +9,6 @@ export PATH="$PWD/build/bin:$PATH" # where tools/bootstrap-agent.sh installs
 
 defs="$(tools/roblox-types.sh)" # Roblox API types for the installed luau-lsp
 
-# luau-lsp 1.71.0 made Luau's new type solver the default. The code is typed
-# for the old one, so every analysis names it; remove the flag to migrate.
-analyze() {
-	luau-lsp analyze --flag:LuauSolverV2=false "$@"
-}
-
 echo "== actionlint"
 actionlint
 
@@ -45,13 +39,13 @@ selene --config tests/engine/selene.toml tests/engine # engine.yml declares the 
 
 echo "== luau-lsp: src (Roblox)"
 rojo sourcemap default.project.json -o build/sourcemap.json
-analyze --platform=roblox --sourcemap=build/sourcemap.json --definitions=@roblox="$defs" src
+luau-lsp analyze --platform=roblox --sourcemap=build/sourcemap.json --definitions=@roblox="$defs" src
 
 echo "== luau-lsp: tests/studio (Roblox, tier 3 scripts run by hand in Studio)"
-analyze --platform=roblox --definitions=@roblox="$defs" tests/studio
+luau-lsp analyze --platform=roblox --definitions=@roblox="$defs" tests/studio
 
 echo "== luau-lsp: tests/engine (Roblox, with the names the runner injects)"
-analyze --platform=roblox --definitions=@roblox="$defs" \
+luau-lsp analyze --platform=roblox --definitions=@roblox="$defs" \
 	--definitions=@engine=tests/engine/globals.d.luau --ignore="**/*.d.luau" tests/engine
 
 echo "== luau-lsp: tests/lune and tools (Lune)"
@@ -61,7 +55,7 @@ if ! grep -q "typedefs/$lune_version/" .luaurc; then
 	exit 1
 fi
 lune setup >/dev/null # writes the @lune type definitions that .luaurc points at
-analyze --platform=standard tests/lune tools
+luau-lsp analyze --platform=standard tests/lune tools
 
 echo "== Content schema (derived from docs/GLOSSARY.md)"
 lune run tools/guard schema

@@ -69,7 +69,7 @@ local function makePickup(player: any, quest: string, id: string, spot: Story.Sp
 	active[part] = pickup
 	part.Touched:Connect(function(hit)
 		local character = hit.Parent
-		local toucher = character and Players:GetPlayerFromCharacter(character)
+		local toucher = character and Players:GetPlayerFromCharacter(character :: Model)
 		if toucher and toucher == pickup.player and active[part] then
 			onTouched(toucher, id)
 		end

@@ -39,12 +39,13 @@ local function loaded(track: AnimationTrack): boolean
 end
 
 describe("the Characters", function()
+	local models = characterModels
 	for _, character in story.characters do
 		if character.player then
 			continue
 		end
 		local id = character.id
-		local hasModel = characterModels ~= nil and characterModels:FindFirstChild(id) ~= nil
+		local hasModel = models ~= nil and models:FindFirstChild(id) ~= nil
 		local build = world.Story.build(character, hasModel)
 
 		it(`builds character:{id} from its {build}, with a Humanoid and an Animator, anchored at its root`, function()

@@ -10,11 +10,7 @@ return function(t: any)
 	local describe, it, expect = t.describe, t.it, t.expect
 
 	local function with(changes: { [string]: any }): Settings.Settings
-		local settings = table.clone(Settings.DEFAULTS)
-		for key, value in changes do
-			settings[key] = value
-		end
-		return settings
+		return Settings.with(Settings.DEFAULTS, changes)
 	end
 
 	describe("Settings.DEFAULTS", function()
@@ -88,7 +84,7 @@ return function(t: any)
 		end)
 
 		it("returns Settings that share no table with the defaults", function()
-			local read = Settings.read(nil)
+			local read: any = Settings.read(nil)
 			read.volume = 0
 			expect(Settings.DEFAULTS.volume).toBe(1)
 		end)

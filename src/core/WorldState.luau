@@ -101,25 +101,25 @@ function WorldState.commands(story: Story.Story, state: WorldState): { WorldComm
 	for _, character in story.characters do
 		local spot = state.characters[character.id]
 		if spot then
-			table.insert(commands, { kind = "MoveCharacter", character = character.id, spot = spot })
+			Events.send(commands, { kind = "MoveCharacter", character = character.id, spot = spot })
 		end
 	end
 	for _, prop in sortedKeys(state.props) do
-		table.insert(commands, { kind = "SetPropState", prop = prop, state = state.props[prop] })
+		Events.send(commands, { kind = "SetPropState", prop = prop, state = state.props[prop] })
 	end
-	table.insert(commands, { kind = "SetLighting", preset = state.lighting })
+	Events.send(commands, { kind = "SetLighting", preset = state.lighting })
 	for _, questId in sortedKeys(state.pickups) do
-		table.insert(commands, { kind = "SpawnPickups", quest = questId })
+		Events.send(commands, { kind = "SpawnPickups", quest = questId })
 		local quest = assert(Story.quest(story, questId), questId)
 		for _, pickup in (quest.pickups or {}) :: { string } do
 			if not state.pickups[questId][pickup] then
-				table.insert(commands, { kind = "RemovePickup", pickup = pickup })
+				Events.send(commands, { kind = "RemovePickup", pickup = pickup })
 			end
 		end
 	end
-	table.insert(commands, { kind = "SetObjective", text = state.objective })
+	Events.send(commands, { kind = "SetObjective", text = state.objective })
 	for _, character in sortedKeys(state.talk) do
-		table.insert(commands, { kind = "OfferTalk", character = character, label = state.talk[character] })
+		Events.send(commands, { kind = "OfferTalk", character = character, label = state.talk[character] })
 	end
 	return commands
 end

@@ -163,7 +163,8 @@ function Screens.pair(captures: { Capture }, baselines: { string }): ({ Compared
 	for _, capture in captures do
 		local list = waiting[key(capture)]
 		local baseline = list and table.remove(list, 1)
-		table.insert(compared, { capture = capture, baseline = baseline, status = "new" })
+		local one: Compared = { capture = capture, baseline = baseline, status = "new" }
+		table.insert(compared, one)
 	end
 	local gone = {}
 	for _, list in waiting do

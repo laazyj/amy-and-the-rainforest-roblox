@@ -364,7 +364,8 @@ local function playDevice(
 	deadline: number
 )
 	local started = options.clock()
-	local shotsTaken, cardsTaken, scenesTaken, titleTaken = 0, {}, {}, false
+	local cardsTaken: { [string]: boolean }, scenesTaken: { [string]: boolean } = {}, {}
+	local shotsTaken, titleTaken = 0, false
 	local function observe(): Observation
 		return serde.decode("json", bridge.run("Client", Playthrough.observeScript(shotsTaken)))
 	end

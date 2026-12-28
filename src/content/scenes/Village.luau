@@ -16,8 +16,8 @@ local spots: { [string]: Story.Spot } = {
 return {
 	id = "Village",
 	spots = spots,
-	zones = {},
-	props = {},
+	zones = {} :: { [string]: Story.Zone },
+	props = {} :: { [string]: Story.Prop },
 	music = "music:home",
 	ambience = "cue:ambience_home",
 	-- behind the garden's front fence, the garden too (it has its own bounds)

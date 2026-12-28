@@ -45,7 +45,7 @@ end
 
 -- A fixed-seed generator of numbers in -1..1 (a linear congruential one).
 local function noiseTable(n: number, seed: number): { number }
-	local values, state = table.create(n), seed
+	local values, state = table.create(n, 0), seed
 	for i = 1, n do
 		state = (state * 1103515245 + 12345) % 2147483648
 		values[i] = state / 1073741824 - 1
@@ -58,7 +58,7 @@ end
 -- pass is kept, so the end flows into the start.
 local function filteredNoise(n: number, seed: number, alpha: number, loop: boolean): { number }
 	local raw = noiseTable(n, seed)
-	local out, y = table.create(n), 0
+	local out, y = table.create(n, 0), 0
 	for _ = 1, if loop then 2 else 1 do
 		for i = 1, n do
 			y += alpha * (raw[i] - y)
@@ -83,6 +83,7 @@ end
 local function tune(notes: { number }, beat: number, chord: { number }, decay: number, echo: number?)
 	return function(n: number): { number }
 		local seconds = n / Synth.RATE
+		local later = echo
 		local pads = {}
 		for i, midi in chord do
 			pads[i] = periodic(hz(midi), seconds)
@@ -101,8 +102,8 @@ local function tune(notes: { number }, beat: number, chord: { number }, decay: n
 					local f, start = hz(midi), (k - 1) * beat
 					for _, wrap in { 0, seconds } do
 						sum += 0.5 * tone(t + wrap - start, f, decay)
-						if echo then
-							sum += 0.17 * tone(t + wrap - start - echo, f, decay)
+						if later then
+							sum += 0.17 * tone(t + wrap - start - later, f, decay)
 						end
 					end
 				end
@@ -127,7 +128,7 @@ local function ambience(alpha: number, seed: number, over: (t: number, seconds: 
 	return function(n: number): { number }
 		local seconds = n / Synth.RATE
 		local wind = filteredNoise(n, seed, alpha, true)
-		local out = table.create(n)
+		local out = table.create(n, 0)
 		for i = 1, n do
 			local t = (i - 1) / Synth.RATE
 			out[i] = wind[i] * (0.7 + 0.3 * math.sin(TAU * t / seconds)) + over(t, seconds)
@@ -140,7 +141,7 @@ end
 local function effect(at: (t: number, seconds: number) -> number)
 	return function(n: number): { number }
 		local seconds = n / Synth.RATE
-		local out = table.create(n)
+		local out = table.create(n, 0)
 		for i = 1, n do
 			out[i] = at((i - 1) / Synth.RATE, seconds)
 		end

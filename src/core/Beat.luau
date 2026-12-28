@@ -23,7 +23,7 @@ function Beat.play(
 		if not beat then
 			error(`{chapter.id} has no Beat {name}`, 2)
 		end
-		table.insert(events, { kind = "BeatPlayed", beat = name })
+		Events.emit(events, { kind = "BeatPlayed", beat = name })
 		table.move(beat, 1, #beat, #commands + 1, commands)
 	end
 end

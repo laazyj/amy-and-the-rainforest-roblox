@@ -504,7 +504,9 @@ function Studio.bridge(options: Options): Smoke.Bridge
 			setPlaying(false)
 		end,
 
-		run = run,
+		run = function(dataModel, code)
+			return run(dataModel, code)
+		end,
 
 		consoleOutput = function()
 			return tool("get_console_output", {})

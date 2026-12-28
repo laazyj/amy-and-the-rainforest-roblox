@@ -19,7 +19,7 @@ local chapter: Story.ChapterData = {
 			intro = {
 				{ speaker = "Narrator", text = "Amy discoverd so many animals!", canon = true },
 				{ speaker = "Narrator", text = "Something maroon was hopping between the roots..." },
-			} :: { Story.Line },
+			},
 			dialogue = {
 				{
 					speaker = "Amy",

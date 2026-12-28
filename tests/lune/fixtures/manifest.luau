@@ -14,7 +14,8 @@ Fixtures.HASH = Manifest.hash(Fixtures.PNG)
 Fixtures.REMOVE = table.freeze({})
 
 -- The fields that mark an entry as uploaded (as asset 4242, in review).
-Fixtures.UPLOADED = table.freeze({ assetId = "4242", sha256 = Fixtures.HASH, moderation = "reviewing" })
+Fixtures.UPLOADED =
+	table.freeze({ assetId = "4242", sha256 = Fixtures.HASH, moderation = "reviewing" }) :: { [string]: any }
 
 -- The fields that make an entry a Creator Store font, referenced by its id.
 Fixtures.FONT = table.freeze({
@@ -26,7 +27,7 @@ Fixtures.FONT = table.freeze({
 	moderation = "approved",
 	upload = false,
 	licence = "creator-store-free",
-})
+}) :: { [string]: any }
 
 -- The fields that make an entry a track from Roblox's audio library on the
 -- Creator Store, referenced by its id (a made-up one).
@@ -39,7 +40,7 @@ Fixtures.LIBRARY_AUDIO = table.freeze({
 	moderation = "approved",
 	upload = false,
 	licence = "creator-store-free",
-})
+}) :: { [string]: any }
 
 -- A valid image entry, not yet uploaded, with each `overrides` table applied in turn.
 function Fixtures.entry(...: { [string]: any }): Manifest.Entry

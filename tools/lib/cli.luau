@@ -151,7 +151,9 @@ function Cli.liveContext(): Context
 		sleep = function(seconds)
 			task.wait(seconds)
 		end,
-		clock = os.time,
+		clock = function()
+			return os.time()
+		end,
 		out = function(line)
 			stdio.write(line .. "\n")
 		end,
