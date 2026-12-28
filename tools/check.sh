@@ -17,9 +17,9 @@ echo "== zizmor"
 # so they run in CI, where GH_TOKEN is set; locally only the offline audits run.
 # Accepted findings are listed, each with its reason, in .github/zizmor.yml.
 if [ -n "${GITHUB_ACTIONS:-}" ]; then
-	zizmor --persona=pedantic .github
+	zizmor --persona=auditor .github
 else
-	zizmor --persona=pedantic --offline .github
+	zizmor --persona=auditor --offline .github
 fi
 
 echo "== StyLua"

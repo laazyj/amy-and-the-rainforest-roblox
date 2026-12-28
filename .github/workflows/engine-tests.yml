@@ -8,9 +8,14 @@
 # status check (a path-filtered workflow that never runs would leave the
 # check "Expected" forever). The gate skips the test job, which then reports
 # as skipped and satisfies the check, for a docs-only PR (every changed file
-# is under docs/ or is a .md file) and when ROBLOX_DEV_API_KEY is missing
-# (before setup, or on a PR from a fork, which gets no secrets), with a
-# notice instead of a failure.
+# is under docs/ or is a .md file) and for a PR from a fork or from
+# Dependabot, which get no secrets, with a notice instead of a failure.
+#
+# The test job runs the PR's own code, and in a "Toolchain updates" PR newly
+# released tools, with the Dev key. So the key lives in the `engine-tests`
+# environment, whose required reviewer is the owner: each run waits, before
+# its first step, until the owner has read the diff and approved it
+# (docs/MAINTENANCE.md, "Where the secrets live").
 name: Engine tests
 
 on:
@@ -24,8 +29,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # A job-level `if:` cannot read secrets or the changed files, so a tiny
-  # job decides whether the test job runs.
+  # A job-level `if:` cannot read the changed files, so a tiny job decides
+  # whether the test job runs. It never sees the key. Its name is a required
+  # check in the `main` ruleset, so it stays as it is.
   gate:
     name: Check for the Dev key and a code change
     runs-on: ubuntu-latest
@@ -38,7 +44,8 @@ jobs:
       # File names stay in a variable and a pipe, never in a command line.
       - id: gate
         env:
-          HAS_KEY: ${{ secrets.ROBLOX_DEV_API_KEY != '' }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
@@ -47,8 +54,8 @@ jobs:
             echo "Engine tests skipped, $1: $2 Nothing was published or run." >> "$GITHUB_STEP_SUMMARY"
             echo "run=false" >> "$GITHUB_OUTPUT"
           }
-          if [ "$HAS_KEY" != "true" ]; then
-            skip "no key" "ROBLOX_DEV_API_KEY is not available to this run (not set up yet, or a PR from a fork)."
+          if [ "$SAME_REPO" != "true" ] || [ "$AUTHOR" = "dependabot[bot]" ]; then
+            skip "no secrets" "a PR from a fork or from Dependabot gets none."
             exit 0
           fi
           # Docs only: every changed file is under docs/ or is a .md file.
@@ -66,6 +73,7 @@ jobs:
     needs: gate
     if: always() && needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
+    environment: engine-tests
     permissions:
       contents: read
     timeout-minutes: 30

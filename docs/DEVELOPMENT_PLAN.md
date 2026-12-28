@@ -424,7 +424,7 @@ a Studio publish would silently overwrite CI's version. This goes in
 
 | Name | Where | Scope |
 |---|---|---|
-| `ROBLOX_DEV_API_KEY` | Repository secret | Dev universe only: place publish (write), Luau Execution, Assets (read/write) |
+| `ROBLOX_DEV_API_KEY` | `dev` environment secret (`main` only) and `engine-tests` environment secret (required reviewer = you) | Dev universe only: place publish (write), Luau Execution, Assets (read/write) |
 | `ROBLOX_RELEASE_API_KEY` | `release` environment secret, required reviewer = you | Release universe only: place publish (write) |
 | `DEV_UNIVERSE_ID`, `DEV_PLACE_ID`, `RELEASE_UNIVERSE_ID`, `RELEASE_PLACE_ID`, `ROBLOX_CREATOR_USER_ID` | Repository variables | Config |
 
